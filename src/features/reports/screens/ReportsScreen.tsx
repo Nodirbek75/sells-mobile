@@ -9,7 +9,7 @@ import { formatCurrency } from '../../../shared/utils';
 
 export const ReportsScreen: React.FC = () => {
   const { t } = useTranslation();
-  const { sales, getTodaySales, getTodayTotal } = useSalesStore();
+  const { sales, getTodaySales, getTodayTotal, getTopProducts } = useSalesStore();
   const { store } = useSettingsStore();
 
   const todaySales = getTodaySales();
@@ -19,6 +19,7 @@ export const ReportsScreen: React.FC = () => {
   const cashTotal = cashSales.reduce((sum, s) => sum + s.total, 0);
   const cardTotal = cardSales.reduce((sum, s) => sum + s.total, 0);
   const averageSale = todaySales.length > 0 ? todayTotal / todaySales.length : 0;
+  const topProducts = getTopProducts(5);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -79,9 +80,28 @@ export const ReportsScreen: React.FC = () => {
         <Text style={styles.sectionTitle}>{t('reports.topProducts')}</Text>
 
         <Card style={styles.topProductsCard}>
-          <Text style={styles.placeholder}>
-            Top products will appear here after more sales
-          </Text>
+          {topProducts.length === 0 ? (
+            <Text style={styles.placeholder}>
+              {t('reports.noTopProducts')}
+            </Text>
+          ) : (
+            topProducts.map((product, index) => (
+              <View key={product.productId} style={styles.productRow}>
+                <View style={styles.productRank}>
+                  <Text style={styles.rankText}>{index + 1}</Text>
+                </View>
+                <View style={styles.productInfo}>
+                  <Text style={styles.productName}>{product.productName}</Text>
+                  <Text style={styles.productStats}>
+                    {product.totalQuantity} {t('reports.units')} • {product.salesCount} {t('reports.sales')}
+                  </Text>
+                </View>
+                <Text style={styles.productRevenue}>
+                  {formatCurrency(product.totalRevenue, store?.currency || 'UZS')}
+                </Text>
+              </View>
+            ))
+          )}
         </Card>
       </ScrollView>
     </SafeAreaView>
@@ -172,11 +192,50 @@ const styles = StyleSheet.create({
   },
   topProductsCard: {
     minHeight: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
+    padding: 0,
   },
   placeholder: {
     color: colors.textSecondary,
     textAlign: 'center',
+    padding: spacing.lg,
+  },
+  productRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  productRank: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  rankText: {
+    color: colors.surface,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
+  },
+  productInfo: {
+    flex: 1,
+  },
+  productName: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  productStats: {
+    fontSize: fontSize.xs,
+    color: colors.textSecondary,
+  },
+  productRevenue: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    color: colors.primary,
   },
 });

@@ -116,7 +116,10 @@
     "topProducts": "Топ товаров",
     "paymentBreakdown": "По способам оплаты",
     "cashSales": "Наличные",
-    "cardSales": "Карта"
+    "cardSales": "Карта",
+    "noTopProducts": "Топ товары появятся здесь после больших продаж",
+    "units": "шт",
+    "sales": "продаж"
   },
   "settings": {
     "title": "Настройки",

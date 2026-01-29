@@ -116,7 +116,10 @@
     "topProducts": "Eng ko'p sotilgan",
     "paymentBreakdown": "To'lov taqsimoti",
     "cashSales": "Naqd sotuvlar",
-    "cardSales": "Karta sotuvlari"
+    "cardSales": "Karta sotuvlari",
+    "noTopProducts": "Ko'proq sotuvlardan keyin eng yaxshi mahsulotlar ko'rsatiladi",
+    "units": "dona",
+    "sales": "sotuv"
   },
   "settings": {
     "title": "Sozlamalar",

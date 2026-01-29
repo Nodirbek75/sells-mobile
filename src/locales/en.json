@@ -116,7 +116,10 @@
     "topProducts": "Top Products",
     "paymentBreakdown": "Payment Breakdown",
     "cashSales": "Cash Sales",
-    "cardSales": "Card Sales"
+    "cardSales": "Card Sales",
+    "noTopProducts": "Top products will appear here after more sales",
+    "units": "units",
+    "sales": "sales"
   },
   "settings": {
     "title": "Settings",

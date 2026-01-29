@@ -8,6 +8,14 @@ interface SalesState {
   isLoading: boolean;
 }
 
+export interface ProductSalesData {
+  productId: string;
+  productName: string;
+  totalQuantity: number;
+  totalRevenue: number;
+  salesCount: number;
+}
+
 interface SalesActions {
   setSales: (sales: Sale[]) => void;
   addSale: (sale: Sale) => void;
@@ -16,6 +24,7 @@ interface SalesActions {
   getSaleById: (id: string) => Sale | undefined;
   getTodaySales: () => Sale[];
   getTodayTotal: () => number;
+  getTopProducts: (limit?: number) => ProductSalesData[];
   setLoading: (isLoading: boolean) => void;
 }
 
@@ -62,6 +71,36 @@ export const useSalesStore = create<SalesState & SalesActions>()(
       getTodayTotal: () => {
         const todaySales = get().getTodaySales();
         return todaySales.reduce((sum, sale) => sum + sale.total, 0);
+      },
+
+      getTopProducts: (limit = 5) => {
+        const todaySales = get().getTodaySales();
+        const productMap = new Map<string, ProductSalesData>();
+
+        // Aggregate sales data by product
+        todaySales.forEach((sale) => {
+          sale.items.forEach((item) => {
+            const existing = productMap.get(item.productId);
+            if (existing) {
+              existing.totalQuantity += item.quantity;
+              existing.totalRevenue += item.total;
+              existing.salesCount += 1;
+            } else {
+              productMap.set(item.productId, {
+                productId: item.productId,
+                productName: item.productName,
+                totalQuantity: item.quantity,
+                totalRevenue: item.total,
+                salesCount: 1,
+              });
+            }
+          });
+        });
+
+        // Convert to array and sort by revenue
+        return Array.from(productMap.values())
+          .sort((a, b) => b.totalRevenue - a.totalRevenue)
+          .slice(0, limit);
       },
 
       setLoading: (isLoading) => set({ isLoading }),
