@@ -7,12 +7,14 @@ import {
   Platform,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Input } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
 import { validateEmail, validatePassword, validateRequired } from '../../../shared/utils';
+import { signUp } from '../../../services/firebase';
 import { AuthStackScreenProps } from '../../../app/navigation/types';
 
 type NavigationProp = AuthStackScreenProps<'Register'>['navigation'];
@@ -57,13 +59,20 @@ export const RegisterScreen: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // TODO: Replace with Firebase auth
-      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+      const result = await signUp(email, password, name);
 
-      // After registration, go to store setup
-      navigation.navigate('StoreSetup');
-    } catch (error) {
-      setErrors({ email: t('auth.registerError') });
+      if (result.success && result.user) {
+        // Navigate to store setup with user data
+        navigation.navigate('StoreSetup', {
+          userId: result.user.id,
+          userEmail: result.user.email,
+          userName: result.user.name,
+        });
+      } else {
+        Alert.alert(t('common.error'), result.error || t('auth.registerError'));
+      }
+    } catch (error: any) {
+      Alert.alert(t('common.error'), error.message || t('auth.registerError'));
     } finally {
       setIsSubmitting(false);
     }

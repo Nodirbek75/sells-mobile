@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
+import React, { useState, useMemo } from 'react';
+import { View, Text, StyleSheet, ScrollView, Switch, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Card } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
-import { useProductStore } from '../../../store';
+import { useProductStore, useAuthStore } from '../../../store';
 import { InventoryStackScreenProps } from '../../../app/navigation/types';
 import { v4 as uuidv4 } from 'uuid';
+import { createProduct, updateProduct as updateFirebaseProduct } from '../../../services/firebase';
 
 type RouteProps = InventoryStackScreenProps<'ProductForm'>['route'];
 
@@ -16,8 +17,11 @@ export const ProductFormScreen: React.FC = () => {
   const route = useRoute<RouteProps>();
   const { productId } = route.params || {};
 
+  const { user } = useAuthStore();
   const { products, addProduct, updateProduct, getProductById } = useProductStore();
-  const existingProduct = productId ? getProductById(productId) : undefined;
+  const existingProduct = productId
+    ? products.find((p) => p.id === productId)
+    : undefined;
 
   const [name, setName] = useState(existingProduct?.name || '');
   const [barcode, setBarcode] = useState(existingProduct?.barcode || '');
@@ -47,6 +51,7 @@ export const ProductFormScreen: React.FC = () => {
     setIsSubmitting(true);
 
     try {
+      const storeId = user?.storeId || '';
       const productData = {
         name: name.trim(),
         barcode: barcode.trim() || undefined,
@@ -57,20 +62,24 @@ export const ProductFormScreen: React.FC = () => {
       };
 
       if (existingProduct) {
-        updateProduct(existingProduct.id, productData);
+        // Update in Firebase (real-time sync will update local store)
+        await updateFirebaseProduct(storeId, existingProduct.id, productData);
       } else {
-        addProduct({
+        const newProduct = {
           id: uuidv4(),
-          storeId: '', // Will be set from auth context
+          storeId,
           ...productData,
           createdAt: new Date(),
           updatedAt: new Date(),
-        });
+        };
+        // Create in Firebase (real-time sync will update local store)
+        await createProduct(storeId, newProduct);
       }
 
       navigation.goBack();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving product:', error);
+      Alert.alert('Error', error.message || 'Failed to save product');
     } finally {
       setIsSubmitting(false);
     }

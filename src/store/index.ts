@@ -9,3 +9,4 @@ export {
   calculateTotalRevenue,
   calculateTotalDiscount,
 } from './salesStore';
+export { useStockMovementStore, createStockMovement } from './stockMovementStore';

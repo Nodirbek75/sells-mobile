@@ -7,14 +7,15 @@ import {
   Platform,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Input } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
-import { useAuthStore, getDefaultPermissions } from '../../../store';
+import { useAuthStore, useSettingsStore } from '../../../store';
 import { validateEmail, validatePassword } from '../../../shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { signIn, getStore } from '../../../services/firebase';
 import { AuthStackScreenProps } from '../../../app/navigation/types';
 
 type NavigationProp = AuthStackScreenProps<'Login'>['navigation'];
@@ -22,7 +23,8 @@ type NavigationProp = AuthStackScreenProps<'Login'>['navigation'];
 export const LoginScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
-  const { login, setLoading } = useAuthStore();
+  const { login, setStoreSetupComplete } = useAuthStore();
+  const { setStore } = useSettingsStore();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,24 +48,38 @@ export const LoginScreen: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // TODO: Replace with Firebase auth
-      // For now, simulate login with mock data
-      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+      const result = await signIn(email, password);
 
-      // Mock user - in production, this comes from Firebase
-      const mockUser = {
-        id: uuidv4(),
-        email: email.toLowerCase(),
-        name: 'Store Owner',
-        role: 'owner' as const,
-        storeId: uuidv4(),
-        permissions: getDefaultPermissions('owner'),
-        createdAt: new Date(),
-      };
-
-      login(mockUser);
-    } catch (error) {
-      setErrors({ email: t('auth.loginError') });
+      if (result.success && result.user) {
+        // Check if user has a store setup
+        if (result.user.storeId) {
+          // Fetch store data
+          const store = await getStore(result.user.storeId);
+          if (store) {
+            setStore(store);
+            login(result.user);
+            setStoreSetupComplete(true);
+          } else {
+            // Store not found, navigate to setup
+            navigation.navigate('StoreSetup', {
+              userId: result.user.id,
+              userEmail: result.user.email,
+              userName: result.user.name,
+            });
+          }
+        } else {
+          // No store, navigate to setup
+          navigation.navigate('StoreSetup', {
+            userId: result.user.id,
+            userEmail: result.user.email,
+            userName: result.user.name,
+          });
+        }
+      } else {
+        Alert.alert(t('common.error'), result.error || t('auth.loginError'));
+      }
+    } catch (error: any) {
+      Alert.alert(t('common.error'), error.message || t('auth.loginError'));
     } finally {
       setIsSubmitting(false);
     }

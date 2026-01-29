@@ -1,26 +1,68 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Card, Button } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
-import { useAuthStore, useSettingsStore } from '../../../store';
+import { useAuthStore, useSettingsStore, useProductStore } from '../../../store';
 import { languages, Language } from '../../../locales';
 import i18n from '../../../locales';
 import { config } from '../../../constants';
+import { signOut, seedSampleProducts } from '../../../services/firebase';
 
 export const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const { store, language, setLanguage, isOnline } = useSettingsStore();
+  const { products } = useProductStore();
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
     i18n.changeLanguage(lang);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut();
     logout();
+  };
+
+  const handleSeedData = async () => {
+    if (!store) {
+      Alert.alert('Error', 'Store not set up');
+      return;
+    }
+
+    if (products.length > 0) {
+      Alert.alert(
+        'Products Exist',
+        'You already have products. Do you want to add sample products anyway?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Add', onPress: () => doSeed() },
+        ]
+      );
+      return;
+    }
+
+    doSeed();
+  };
+
+  const doSeed = async () => {
+    if (!store) return;
+    setIsSeeding(true);
+    try {
+      const result = await seedSampleProducts(store.id);
+      if (result.success) {
+        Alert.alert('Success', `Added ${result.count} sample products!`);
+      } else {
+        Alert.alert('Error', result.error || 'Failed to seed data');
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to seed data');
+    } finally {
+      setIsSeeding(false);
+    }
   };
 
   return (
@@ -106,6 +148,17 @@ export const SettingsScreen: React.FC = () => {
             <Text style={styles.infoLabel}>{t('settings.version')}</Text>
             <Text style={styles.infoValue}>{config.appVersion}</Text>
           </View>
+        </Card>
+
+        <Text style={styles.sectionTitle}>Developer Tools</Text>
+        <Card style={styles.card}>
+          <Button
+            title={isSeeding ? 'Seeding...' : 'Seed Sample Products'}
+            onPress={handleSeedData}
+            loading={isSeeding}
+            fullWidth
+            variant="outline"
+          />
         </Card>
 
         <Button

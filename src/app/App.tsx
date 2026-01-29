@@ -3,15 +3,27 @@ import { StatusBar } from 'react-native';
 import { AppProviders } from './providers';
 import { RootNavigator } from './navigation';
 import { colors } from '../constants';
+import { useFirebaseSync } from '../hooks';
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
+  // Initialize Firebase sync when authenticated
+  useFirebaseSync();
+
   return (
-    <AppProviders>
+    <>
       <StatusBar
         barStyle="dark-content"
         backgroundColor={colors.background}
       />
       <RootNavigator />
+    </>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <AppProviders>
+      <AppContent />
     </AppProviders>
   );
 };

@@ -6,7 +6,11 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
-  StoreSetup: undefined;
+  StoreSetup: {
+    userId: string;
+    userEmail: string;
+    userName: string;
+  };
 };
 
 // Owner Tab Navigator
