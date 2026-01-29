@@ -136,5 +136,16 @@
     "passwordsNoMatch": "Пароли не совпадают",
     "invalidPrice": "Неверная цена",
     "invalidQuantity": "Неверное количество"
+  },
+  "scanner": {
+    "cameraPermission": "Требуется доступ к камере",
+    "permissionRequired": "Для сканирования штрих-кодов разрешите доступ к камере",
+    "grantPermission": "Дать разрешение",
+    "openSettings": "Открыть настройки",
+    "noCamera": "Камера не найдена",
+    "instruction": "Наведите камеру на штрих-код для сканирования",
+    "scanAgain": "Сканировать снова",
+    "productNotFound": "Товар не найден",
+    "scanBarcode": "Сканируйте штрих-код чтобы добавить товар"
   }
 }

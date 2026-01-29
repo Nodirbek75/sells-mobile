@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
@@ -14,7 +14,7 @@ import {
 } from '../../../store';
 import { cartToSaleItems } from '../../../store/cartStore';
 import { Product, PaymentMethod, Sale } from '../../../types';
-import { ProductSearchBar, ProductGrid, Cart, PaymentModal } from '../components';
+import { ProductSearchBar, ProductGrid, Cart, PaymentModal, BarcodeScanner } from '../components';
 import { shareReceipt } from '../../../services/receipt/receiptGenerator';
 import { createSale as createFirebaseSale } from '../../../services/firebase';
 
@@ -34,6 +34,7 @@ export const POSScreen: React.FC = () => {
   const { addSale } = useSalesStore();
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [completedSale, setCompletedSale] = useState<Sale | null>(null);
 
   // Calculate subtotal and total directly
@@ -183,9 +184,36 @@ export const POSScreen: React.FC = () => {
   );
 
   const handleScanBarcode = useCallback(() => {
-    // TODO: Implement barcode scanning in Phase 5
-    Alert.alert(t('pos.scanBarcode'), 'Barcode scanning will be available in a future update.');
-  }, [t]);
+    setShowScanner(true);
+  }, []);
+
+  const handleBarcodeScan = useCallback(
+    (barcode: string) => {
+      setShowScanner(false);
+
+      // Find product by barcode
+      const product = products.find(
+        (p) => p.barcode?.toLowerCase() === barcode.toLowerCase() && p.isActive
+      );
+
+      if (product) {
+        // Add product to cart
+        addItem({
+          productId: product.id,
+          productName: product.name,
+          quantity: 1,
+          unitPrice: product.price,
+        });
+      } else {
+        Alert.alert(
+          t('scanner.productNotFound'),
+          `${t('inventory.barcode')}: ${barcode}`,
+          [{ text: t('common.done') }]
+        );
+      }
+    },
+    [products, addItem, t]
+  );
 
   const activeProducts = useMemo(() => {
     let filtered = products.filter((p) => p.isActive);
@@ -248,6 +276,18 @@ export const POSScreen: React.FC = () => {
         acceptsCard={store?.acceptsCard || false}
         onCompleteSale={handleCompleteSale}
       />
+
+      <Modal
+        visible={showScanner}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setShowScanner(false)}
+      >
+        <BarcodeScanner
+          onScan={handleBarcodeScan}
+          onClose={() => setShowScanner(false)}
+        />
+      </Modal>
     </SafeAreaView>
   );
 };

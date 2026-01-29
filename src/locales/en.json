@@ -136,5 +136,16 @@
     "passwordsNoMatch": "Passwords do not match",
     "invalidPrice": "Invalid price",
     "invalidQuantity": "Invalid quantity"
+  },
+  "scanner": {
+    "cameraPermission": "Camera Permission Required",
+    "permissionRequired": "To scan barcodes, please allow camera access",
+    "grantPermission": "Grant Permission",
+    "openSettings": "Open Settings",
+    "noCamera": "No camera device found",
+    "instruction": "Point camera at barcode to scan",
+    "scanAgain": "Scan Again",
+    "productNotFound": "Product not found",
+    "scanBarcode": "Scan barcode to add product"
   }
 }

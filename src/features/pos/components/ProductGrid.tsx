@@ -1,47 +1,61 @@
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
+  Pressable,
   Dimensions,
+  Animated,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Product, Currency } from '../../../types';
 import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
 import { formatCurrency } from '../../../shared/utils';
 
-interface ProductGridProps {
-  products: Product[];
+interface ProductCardProps {
+  item: Product;
   currency: Currency;
-  onProductPress: (product: Product) => void;
-  numColumns?: number;
+  onPress: (product: Product) => void;
 }
 
-const { width } = Dimensions.get('window');
-
-export const ProductGrid: React.FC<ProductGridProps> = ({
-  products,
-  currency,
-  onProductPress,
-  numColumns = 3,
-}) => {
+const ProductCard = memo<ProductCardProps>(({ item, currency, onPress }) => {
   const { t } = useTranslation();
+  const isOutOfStock = item.stockQuantity <= 0;
+  const isLowStock = item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
-  const renderProduct = ({ item }: { item: Product }) => {
-    const isOutOfStock = item.stockQuantity <= 0;
-    const isLowStock = item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
+  const handlePressIn = () => {
+    if (!isOutOfStock) {
+      Animated.spring(scaleAnim, {
+        toValue: 0.95,
+        useNativeDriver: true,
+        speed: 50,
+      }).start();
+    }
+  };
 
-    return (
-      <TouchableOpacity
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      onPress={() => !isOutOfStock && onPress(item)}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      disabled={isOutOfStock}
+    >
+      <Animated.View
         style={[
           styles.productCard,
           isOutOfStock && styles.productCardDisabled,
+          { transform: [{ scale: scaleAnim }] },
         ]}
-        onPress={() => !isOutOfStock && onProductPress(item)}
-        disabled={isOutOfStock}
-        activeOpacity={0.7}
       >
         <View style={styles.productContent}>
           <Text style={styles.productName} numberOfLines={2}>
@@ -64,30 +78,69 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             )}
           </View>
         </View>
-      </TouchableOpacity>
-    );
-  };
+      </Animated.View>
+    </Pressable>
+  );
+});
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>{t('inventory.products')}</Text>
-      <Text style={styles.emptyHint}>{t('inventory.addProduct')}</Text>
-    </View>
+interface ProductGridProps {
+  products: Product[];
+  currency: Currency;
+  onProductPress: (product: Product) => void;
+  numColumns?: number;
+}
+
+const { width } = Dimensions.get('window');
+
+export const ProductGrid: React.FC<ProductGridProps> = memo(({
+  products,
+  currency,
+  onProductPress,
+  numColumns = 3,
+}) => {
+  const { t } = useTranslation();
+
+  const renderProduct = useCallback(
+    ({ item }: { item: Product }) => (
+      <ProductCard item={item} currency={currency} onPress={onProductPress} />
+    ),
+    [currency, onProductPress]
+  );
+
+  const keyExtractor = useCallback((item: Product) => item.id, []);
+
+  const renderEmptyState = useCallback(
+    () => (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>{t('inventory.products')}</Text>
+        <Text style={styles.emptyHint}>{t('inventory.addProduct')}</Text>
+      </View>
+    ),
+    [t]
   );
 
   return (
     <FlatList
       data={products}
       renderItem={renderProduct}
-      keyExtractor={(item) => item.id}
+      keyExtractor={keyExtractor}
       numColumns={numColumns}
       contentContainerStyle={styles.listContainer}
       columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
       showsVerticalScrollIndicator={false}
       ListEmptyComponent={renderEmptyState}
+      removeClippedSubviews={true}
+      maxToRenderPerBatch={12}
+      windowSize={5}
+      initialNumToRender={12}
+      getItemLayout={(_, index) => ({
+        length: 120,
+        offset: 120 * Math.floor(index / numColumns),
+        index,
+      })}
     />
   );
-};
+});
 
 const styles = StyleSheet.create({
   listContainer: {

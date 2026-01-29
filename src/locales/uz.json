@@ -136,5 +136,16 @@
     "passwordsNoMatch": "Parollar mos kelmaydi",
     "invalidPrice": "Narx noto'g'ri",
     "invalidQuantity": "Miqdor noto'g'ri"
+  },
+  "scanner": {
+    "cameraPermission": "Kamera ruxsati talab qilinadi",
+    "permissionRequired": "Shtrix kodlarni skanerlash uchun kameraga ruxsat bering",
+    "grantPermission": "Ruxsat berish",
+    "openSettings": "Sozlamalarni ochish",
+    "noCamera": "Kamera topilmadi",
+    "instruction": "Skanerlash uchun kamerani shtrix kodga qarating",
+    "scanAgain": "Qayta skanerlash",
+    "productNotFound": "Mahsulot topilmadi",
+    "scanBarcode": "Mahsulot qo'shish uchun shtrix kodni skanerlang"
   }
 }

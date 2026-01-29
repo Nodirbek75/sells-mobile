@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Switch, Alert, TouchableOpacity, Modal } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Card } from '../../../shared/components';
@@ -8,6 +8,7 @@ import { useProductStore, useAuthStore } from '../../../store';
 import { InventoryStackScreenProps } from '../../../app/navigation/types';
 import { v4 as uuidv4 } from 'uuid';
 import { createProduct, updateProduct as updateFirebaseProduct } from '../../../services/firebase';
+import { BarcodeScanner } from '../../pos/components';
 
 type RouteProps = InventoryStackScreenProps<'ProductForm'>['route'];
 
@@ -33,6 +34,12 @@ export const ProductFormScreen: React.FC = () => {
   const [isActive, setIsActive] = useState(existingProduct?.isActive ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
+
+  const handleBarcodeScan = (scannedBarcode: string) => {
+    setBarcode(scannedBarcode);
+    setShowScanner(false);
+  };
 
   const handleSave = async () => {
     const newErrors: Record<string, string> = {};
@@ -95,12 +102,22 @@ export const ProductFormScreen: React.FC = () => {
         placeholder="Enter product name"
       />
 
-      <Input
-        label={t('inventory.barcode')}
-        value={barcode}
-        onChangeText={setBarcode}
-        placeholder="Scan or enter barcode (optional)"
-      />
+      <View style={styles.barcodeRow}>
+        <View style={styles.barcodeInputContainer}>
+          <Input
+            label={t('inventory.barcode')}
+            value={barcode}
+            onChangeText={setBarcode}
+            placeholder="Scan or enter barcode (optional)"
+          />
+        </View>
+        <TouchableOpacity
+          style={styles.scanButton}
+          onPress={() => setShowScanner(true)}
+        >
+          <Text style={styles.scanButtonText}>{t('pos.scanBarcode')}</Text>
+        </TouchableOpacity>
+      </View>
 
       <Input
         label={t('inventory.price')}
@@ -148,6 +165,18 @@ export const ProductFormScreen: React.FC = () => {
         fullWidth
         size="lg"
       />
+
+      <Modal
+        visible={showScanner}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setShowScanner(false)}
+      >
+        <BarcodeScanner
+          onScan={handleBarcodeScan}
+          onClose={() => setShowScanner(false)}
+        />
+      </Modal>
     </ScrollView>
   );
 };
@@ -171,5 +200,27 @@ const styles = StyleSheet.create({
   switchLabel: {
     fontSize: fontSize.md,
     color: colors.textPrimary,
+  },
+  barcodeRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+  },
+  barcodeInputContainer: {
+    flex: 1,
+  },
+  scanButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+    marginBottom: spacing.md,
+    height: 48,
+    justifyContent: 'center',
+  },
+  scanButtonText: {
+    color: colors.surface,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
   },
 });
