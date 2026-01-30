@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Card, Button } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
 import { useAuthStore, useSettingsStore, useProductStore } from '../../../store';
@@ -9,13 +11,18 @@ import { languages, Language } from '../../../locales';
 import i18n from '../../../locales';
 import { config } from '../../../constants';
 import { signOut, seedSampleProducts } from '../../../services/firebase';
+import { SettingsStackParamList } from '../../../app/navigation/types';
+
+type NavigationProp = NativeStackNavigationProp<SettingsStackParamList, 'SettingsMain'>;
 
 export const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuthStore();
   const { store, language, setLanguage, isOnline } = useSettingsStore();
   const { products } = useProductStore();
   const [isSeeding, setIsSeeding] = useState(false);
+  const isOwner = user?.role === 'owner';
 
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
@@ -118,6 +125,26 @@ export const SettingsScreen: React.FC = () => {
             </Text>
           </View>
         </Card>
+
+        {isOwner && (
+          <>
+            <Text style={styles.sectionTitle}>{t('team.title')}</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('CashierList')}>
+              <Card style={styles.card}>
+                <View style={styles.menuRow}>
+                  <View style={styles.menuRowLeft}>
+                    <Text style={styles.menuIcon}>👥</Text>
+                    <View>
+                      <Text style={styles.menuTitle}>{t('team.manageCashiers')}</Text>
+                      <Text style={styles.menuSubtitle}>{t('team.manageCashiersHint')}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.menuArrow}>›</Text>
+                </View>
+              </Card>
+            </TouchableOpacity>
+          </>
+        )}
 
         <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
         <Card style={styles.card} padding="none">
@@ -257,5 +284,33 @@ const styles = StyleSheet.create({
   logoutButton: {
     marginTop: spacing.xl,
     marginBottom: spacing.xxl,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  menuRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  menuIcon: {
+    fontSize: 24,
+    marginRight: spacing.md,
+  },
+  menuTitle: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
+    color: colors.textPrimary,
+  },
+  menuSubtitle: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  menuArrow: {
+    fontSize: 24,
+    color: colors.textSecondary,
   },
 });

@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { OwnerTabParamList, InventoryStackParamList, SalesStackParamList } from './types';
+import { OwnerTabParamList, InventoryStackParamList, SalesStackParamList, SettingsStackParamList } from './types';
 import { colors } from '../../constants';
 
 // Screens
@@ -15,10 +15,12 @@ import { SalesHistoryScreen } from '../../features/sales/screens/SalesHistoryScr
 import { SaleDetailScreen } from '../../features/sales/screens/SaleDetailScreen';
 import { ReportsScreen } from '../../features/reports/screens/ReportsScreen';
 import { SettingsScreen } from '../../features/settings/screens/SettingsScreen';
+import { CashierManagementScreen, AddCashierScreen } from '../../features/team/screens';
 
 const Tab = createBottomTabNavigator<OwnerTabParamList>();
 const InventoryStack = createNativeStackNavigator<InventoryStackParamList>();
 const SalesStack = createNativeStackNavigator<SalesStackParamList>();
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 
 const InventoryNavigator: React.FC = () => {
   const { t } = useTranslation();
@@ -64,6 +66,30 @@ const SalesNavigator: React.FC = () => {
         options={{ title: t('sales.saleDetails') }}
       />
     </SalesStack.Navigator>
+  );
+};
+
+const SettingsNavigator: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsStack.Navigator>
+      <SettingsStack.Screen
+        name="SettingsMain"
+        component={SettingsScreen}
+        options={{ headerShown: false }}
+      />
+      <SettingsStack.Screen
+        name="CashierList"
+        component={CashierManagementScreen}
+        options={{ headerShown: false }}
+      />
+      <SettingsStack.Screen
+        name="AddCashier"
+        component={AddCashierScreen}
+        options={{ title: t('team.addCashier') }}
+      />
+    </SettingsStack.Navigator>
   );
 };
 
@@ -128,7 +154,7 @@ export const OwnerNavigator: React.FC = () => {
       />
       <Tab.Screen
         name="Settings"
-        component={SettingsScreen}
+        component={SettingsNavigator}
         options={{
           tabBarLabel: t('settings.title'),
           tabBarIcon: ({ color }) => <TabIcon name="settings" color={color} />,

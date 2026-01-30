@@ -13,13 +13,20 @@ export type AuthStackParamList = {
   };
 };
 
+// Settings Stack (nested in Owner tabs)
+export type SettingsStackParamList = {
+  SettingsMain: undefined;
+  CashierList: undefined;
+  AddCashier: undefined;
+};
+
 // Owner Tab Navigator
 export type OwnerTabParamList = {
   POS: undefined;
   Inventory: NavigatorScreenParams<InventoryStackParamList>;
   Sales: NavigatorScreenParams<SalesStackParamList>;
   Reports: undefined;
-  Settings: undefined;
+  Settings: NavigatorScreenParams<SettingsStackParamList>;
 };
 
 // Cashier Tab Navigator
@@ -40,6 +47,12 @@ export type InventoryStackParamList = {
 export type SalesStackParamList = {
   SalesHistory: undefined;
   SaleDetail: { saleId: string };
+};
+
+// Team Stack (nested in Owner tabs)
+export type TeamStackParamList = {
+  CashierList: undefined;
+  AddCashier: undefined;
 };
 
 // Root Navigator

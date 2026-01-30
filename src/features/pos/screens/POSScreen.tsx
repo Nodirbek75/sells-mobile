@@ -14,7 +14,13 @@ import {
 } from '../../../store';
 import { cartToSaleItems } from '../../../store/cartStore';
 import { Product, PaymentMethod, Sale } from '../../../types';
-import { ProductSearchBar, ProductGrid, Cart, PaymentModal, BarcodeScanner } from '../components';
+import {
+  ProductSearchBar,
+  ProductGrid,
+  Cart,
+  PaymentModal,
+  BarcodeScanner,
+} from '../components';
 import { shareReceipt } from '../../../services/receipt/receiptGenerator';
 import { createSale as createFirebaseSale } from '../../../services/firebase';
 
@@ -22,14 +28,8 @@ export const POSScreen: React.FC = () => {
   const { t } = useTranslation();
   const { store, deviceId } = useSettingsStore();
   const { user } = useAuthStore();
-  const {
-    items,
-    discount,
-    addItem,
-    removeItem,
-    updateQuantity,
-    clearCart,
-  } = useCartStore();
+  const { items, discount, addItem, removeItem, updateQuantity, clearCart } =
+    useCartStore();
   const { searchQuery, setSearchQuery, products } = useProductStore();
   const { addSale } = useSalesStore();
 
@@ -58,21 +58,21 @@ export const POSScreen: React.FC = () => {
         unitPrice: product.price,
       });
     },
-    [addItem]
+    [addItem],
   );
 
   const handleUpdateQuantity = useCallback(
     (productId: string, quantity: number) => {
       updateQuantity(productId, quantity);
     },
-    [updateQuantity]
+    [updateQuantity],
   );
 
   const handleRemoveItem = useCallback(
     (productId: string) => {
       removeItem(productId);
     },
-    [removeItem]
+    [removeItem],
   );
 
   const handleCheckout = useCallback(() => {
@@ -120,18 +120,21 @@ export const POSScreen: React.FC = () => {
       try {
         await createFirebaseSale(store.id, sale);
       } catch (firebaseError) {
-        console.warn('Firebase sale sync failed, saving locally:', firebaseError);
+        console.warn(
+          'Firebase sale sync failed, saving locally:',
+          firebaseError,
+        );
         // Fallback to local-only if Firebase fails (offline support)
         addSale(sale);
         const { updateStock } = useProductStore.getState();
-        items.forEach((item) => {
+        items.forEach(item => {
           updateStock(item.productId, -item.quantity);
         });
       }
 
       // Create stock movement records locally
       const { getProductById } = useProductStore.getState();
-      items.forEach((item) => {
+      items.forEach(item => {
         const product = getProductById(item.productId);
         if (product) {
           createStockMovement(
@@ -141,7 +144,7 @@ export const POSScreen: React.FC = () => {
             -item.quantity,
             product.stockQuantity,
             user.id,
-            { refId: sale.id }
+            { refId: sale.id },
           );
         }
       });
@@ -166,7 +169,18 @@ export const POSScreen: React.FC = () => {
         },
       ]);
     },
-    [store, user, items, subtotal, discount, total, deviceId, addSale, clearCart, t]
+    [
+      store,
+      user,
+      items,
+      subtotal,
+      discount,
+      total,
+      deviceId,
+      addSale,
+      clearCart,
+      t,
+    ],
   );
 
   const handleShareReceipt = useCallback(
@@ -180,7 +194,7 @@ export const POSScreen: React.FC = () => {
       }
       setCompletedSale(null);
     },
-    [store]
+    [store],
   );
 
   const handleScanBarcode = useCallback(() => {
@@ -193,7 +207,7 @@ export const POSScreen: React.FC = () => {
 
       // Find product by barcode
       const product = products.find(
-        (p) => p.barcode?.toLowerCase() === barcode.toLowerCase() && p.isActive
+        p => p.barcode?.toLowerCase() === barcode.toLowerCase() && p.isActive,
       );
 
       if (product) {
@@ -208,22 +222,22 @@ export const POSScreen: React.FC = () => {
         Alert.alert(
           t('scanner.productNotFound'),
           `${t('inventory.barcode')}: ${barcode}`,
-          [{ text: t('common.done') }]
+          [{ text: t('common.done') }],
         );
       }
     },
-    [products, addItem, t]
+    [products, addItem, t],
   );
 
   const activeProducts = useMemo(() => {
-    let filtered = products.filter((p) => p.isActive);
+    let filtered = products.filter(p => p.isActive);
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
-        (p) =>
+        p =>
           p.name.toLowerCase().includes(query) ||
-          p.barcode?.toLowerCase().includes(query)
+          p.barcode?.toLowerCase().includes(query),
       );
     }
 
