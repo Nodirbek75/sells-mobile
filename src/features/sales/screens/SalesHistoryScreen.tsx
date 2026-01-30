@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Card } from '../../../shared/components';
 import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
 import { useSalesStore, useSettingsStore, selectSalesByDateRange, calculateTotalRevenue } from '../../../store';
@@ -89,7 +90,7 @@ export const SalesHistoryScreen: React.FC = () => {
               <Text style={styles.pendingText}>{t('sales.pendingSync')}</Text>
             </View>
           ) : (
-            <Text style={styles.syncedIcon}>✓</Text>
+            <Icon name="check" size={18} color={colors.success} />
           )}
         </View>
       </View>
@@ -103,9 +104,11 @@ export const SalesHistoryScreen: React.FC = () => {
           </Text>
         </View>
         <View style={styles.paymentInfo}>
-          <Text style={styles.paymentIcon}>
-            {item.paymentMethod === 'cash' ? '💵' : '💳'}
-          </Text>
+          <Icon
+            name={item.paymentMethod === 'cash' ? 'cash' : 'credit-card'}
+            size={20}
+            color={item.paymentMethod === 'cash' ? colors.success : colors.primary}
+          />
           <Text style={styles.paymentMethod}>
             {t(`payment.${item.paymentMethod}`)}
           </Text>
@@ -184,20 +187,20 @@ export const SalesHistoryScreen: React.FC = () => {
         </View>
         <View style={styles.summaryBreakdown}>
           <View style={styles.breakdownItem}>
-            <Text style={styles.breakdownIcon}>💵</Text>
+            <Icon name="cash" size={24} color={colors.success} />
             <Text style={styles.breakdownValue}>
               {formatCurrency(stats.cashRevenue, store?.currency || 'UZS')}
             </Text>
           </View>
           <View style={styles.breakdownItem}>
-            <Text style={styles.breakdownIcon}>💳</Text>
+            <Icon name="credit-card" size={24} color={colors.primary} />
             <Text style={styles.breakdownValue}>
               {formatCurrency(stats.cardRevenue, store?.currency || 'UZS')}
             </Text>
           </View>
           {stats.pendingCount > 0 && (
             <View style={styles.breakdownItem}>
-              <Text style={styles.breakdownIcon}>⏳</Text>
+              <Icon name="clock-outline" size={24} color={colors.warning} />
               <Text style={[styles.breakdownValue, styles.pendingValue]}>
                 {stats.pendingCount} pending
               </Text>
@@ -208,7 +211,7 @@ export const SalesHistoryScreen: React.FC = () => {
 
       {filteredSales.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyIcon}>📊</Text>
+          <Icon name="chart-bar" size={48} color={colors.textDisabled} />
           <Text style={styles.emptyText}>{t('sales.noSales')}</Text>
         </View>
       ) : (
@@ -324,9 +327,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  breakdownIcon: {
-    fontSize: fontSize.lg,
-  },
   breakdownValue: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
@@ -356,10 +356,6 @@ const styles = StyleSheet.create({
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  syncedIcon: {
-    fontSize: fontSize.md,
-    color: colors.success,
   },
   pendingBadge: {
     backgroundColor: colors.warningLight,
@@ -393,9 +389,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  paymentIcon: {
-    fontSize: fontSize.md,
-  },
   paymentMethod: {
     fontSize: fontSize.sm,
     color: colors.textSecondary,
@@ -420,10 +413,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: spacing.md,
+    gap: spacing.md,
   },
   emptyText: {
     fontSize: fontSize.lg,
