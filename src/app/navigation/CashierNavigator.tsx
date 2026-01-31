@@ -1,19 +1,22 @@
 import React from 'react';
-import { Text } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { TouchableOpacity, StyleSheet } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { CashierTabParamList, SalesStackParamList } from './types';
-import { colors } from '../../constants';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { CashierStackParamList, SalesStackParamList, SettingsStackParamList } from './types';
+import { colors, spacing } from '../../constants';
 
 // Screens
 import { POSScreen } from '../../features/pos/screens/POSScreen';
 import { SalesHistoryScreen } from '../../features/sales/screens/SalesHistoryScreen';
 import { SaleDetailScreen } from '../../features/sales/screens/SaleDetailScreen';
 import { SettingsScreen } from '../../features/settings/screens/SettingsScreen';
+import { CashierManagementScreen, AddCashierScreen } from '../../features/team/screens';
+import { useAuthStore } from '../../store';
 
-const Tab = createBottomTabNavigator<CashierTabParamList>();
+const Stack = createNativeStackNavigator<CashierStackParamList>();
 const SalesStack = createNativeStackNavigator<SalesStackParamList>();
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 
 const SalesNavigator: React.FC = () => {
   const { t } = useTranslation();
@@ -34,55 +37,86 @@ const SalesNavigator: React.FC = () => {
   );
 };
 
-// Simple text-based tab icons (replace with actual icons later)
-const TabIcon: React.FC<{ name: string; color: string }> = ({ name, color }) => {
-  const icons: Record<string, string> = {
-    pos: '💰',
-    sales: '📋',
-    settings: '⚙️',
-  };
+const SettingsNavigator: React.FC = () => {
+  const { t } = useTranslation();
+  const { user } = useAuthStore();
+  const isOwner = user?.role === 'owner';
 
-  return <Text style={{ fontSize: 20, color }}>{icons[name] || '•'}</Text>;
+  return (
+    <SettingsStack.Navigator>
+      <SettingsStack.Screen
+        name="SettingsMain"
+        component={SettingsScreen}
+        options={{ headerShown: false }}
+      />
+      {isOwner && (
+        <>
+          <SettingsStack.Screen
+            name="CashierList"
+            component={CashierManagementScreen}
+            options={{ headerShown: false }}
+          />
+          <SettingsStack.Screen
+            name="AddCashier"
+            component={AddCashierScreen}
+            options={{ title: t('team.addCashier') }}
+          />
+        </>
+      )}
+    </SettingsStack.Navigator>
+  );
 };
 
 export const CashierNavigator: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          borderTopColor: colors.border,
-        },
-        headerShown: false,
-      }}
-    >
-      <Tab.Screen
-        name="POS"
+    <Stack.Navigator>
+      <Stack.Screen
+        name="POSMain"
         component={POSScreen}
-        options={{
-          tabBarLabel: t('pos.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="pos" color={color} />,
-        }}
+        options={({ navigation }) => ({
+          title: t('pos.title'),
+          headerLeft: () => (
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => navigation.navigate('Sales' as never)}
+            >
+              <Icon name="receipt" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
+          headerRight: () => (
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => navigation.navigate('Settings' as never)}
+            >
+              <Icon name="cog" size={24} color={colors.primary} />
+            </TouchableOpacity>
+          ),
+        })}
       />
-      <Tab.Screen
+      <Stack.Screen
         name="Sales"
         component={SalesNavigator}
         options={{
-          tabBarLabel: t('sales.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="sales" color={color} />,
+          title: t('sales.title'),
+          headerShown: false,
         }}
       />
-      <Tab.Screen
+      <Stack.Screen
         name="Settings"
-        component={SettingsScreen}
+        component={SettingsNavigator}
         options={{
-          tabBarLabel: t('settings.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="settings" color={color} />,
+          title: t('settings.title'),
+          headerShown: false,
         }}
       />
-    </Tab.Navigator>
+    </Stack.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  headerButton: {
+    padding: spacing.xs,
+  },
+});

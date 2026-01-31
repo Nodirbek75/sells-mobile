@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Card, Button } from '../../../shared/components';
-import { colors, spacing, fontSize, fontWeight } from '../../../constants';
+import { colors, spacing, fontSize, fontWeight, borderRadius } from '../../../constants';
 import { useAuthStore, useSettingsStore, useProductStore } from '../../../store';
 import { languages, Language } from '../../../locales';
 import i18n from '../../../locales';
@@ -19,10 +20,11 @@ export const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuthStore();
-  const { store, language, setLanguage, isOnline } = useSettingsStore();
+  const { store, language, setLanguage, isOnline, ownerViewMode, setOwnerViewMode } = useSettingsStore();
   const { products } = useProductStore();
   const [isSeeding, setIsSeeding] = useState(false);
   const isOwner = user?.role === 'owner';
+  const isCashierMode = ownerViewMode === 'cashier';
 
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
@@ -128,18 +130,45 @@ export const SettingsScreen: React.FC = () => {
 
         {isOwner && (
           <>
+            <Text style={styles.sectionTitle}>{t('settings.viewMode')}</Text>
+            <Card style={styles.card}>
+              <View style={styles.modeSwitch}>
+                <View style={styles.modeSwitchLeft}>
+                  <Icon
+                    name={isCashierMode ? 'cash-register' : 'view-dashboard'}
+                    size={24}
+                    color={colors.primary}
+                  />
+                  <View style={styles.modeSwitchText}>
+                    <Text style={styles.modeSwitchTitle}>
+                      {isCashierMode ? t('settings.cashierMode') : t('settings.ownerMode')}
+                    </Text>
+                    <Text style={styles.modeSwitchSubtitle}>
+                      {isCashierMode ? t('settings.cashierModeHint') : t('settings.ownerModeHint')}
+                    </Text>
+                  </View>
+                </View>
+                <Switch
+                  value={isCashierMode}
+                  onValueChange={(value) => setOwnerViewMode(value ? 'cashier' : 'owner')}
+                  trackColor={{ false: colors.border, true: colors.primaryLight }}
+                  thumbColor={isCashierMode ? colors.primary : colors.surface}
+                />
+              </View>
+            </Card>
+
             <Text style={styles.sectionTitle}>{t('team.title')}</Text>
             <TouchableOpacity onPress={() => navigation.navigate('CashierList')}>
               <Card style={styles.card}>
                 <View style={styles.menuRow}>
                   <View style={styles.menuRowLeft}>
-                    <Text style={styles.menuIcon}>👥</Text>
+                    <Icon name="account-group" size={24} color={colors.textSecondary} style={styles.menuIcon} />
                     <View>
                       <Text style={styles.menuTitle}>{t('team.manageCashiers')}</Text>
                       <Text style={styles.menuSubtitle}>{t('team.manageCashiersHint')}</Text>
                     </View>
                   </View>
-                  <Text style={styles.menuArrow}>›</Text>
+                  <Icon name="chevron-right" size={24} color={colors.textSecondary} />
                 </View>
               </Card>
             </TouchableOpacity>
@@ -296,7 +325,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuIcon: {
-    fontSize: 24,
     marginRight: spacing.md,
   },
   menuTitle: {
@@ -309,8 +337,28 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-  menuArrow: {
-    fontSize: 24,
+  modeSwitch: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  modeSwitchLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  modeSwitchText: {
+    marginLeft: spacing.md,
+    flex: 1,
+  },
+  modeSwitchTitle: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
+    color: colors.textPrimary,
+  },
+  modeSwitchSubtitle: {
+    fontSize: fontSize.sm,
     color: colors.textSecondary,
+    marginTop: 2,
   },
 });

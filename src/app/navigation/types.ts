@@ -20,20 +20,19 @@ export type SettingsStackParamList = {
   AddCashier: undefined;
 };
 
-// Owner Tab Navigator
+// Owner Tab Navigator (Owner Mode - no POS)
 export type OwnerTabParamList = {
-  POS: undefined;
+  Reports: undefined;
   Inventory: NavigatorScreenParams<InventoryStackParamList>;
   Sales: NavigatorScreenParams<SalesStackParamList>;
-  Reports: undefined;
   Settings: NavigatorScreenParams<SettingsStackParamList>;
 };
 
-// Cashier Tab Navigator
-export type CashierTabParamList = {
-  POS: undefined;
+// Cashier Stack Navigator (POS main screen with Sales/Settings as stack screens)
+export type CashierStackParamList = {
+  POSMain: undefined;
   Sales: NavigatorScreenParams<SalesStackParamList>;
-  Settings: undefined;
+  Settings: NavigatorScreenParams<SettingsStackParamList>;
 };
 
 // Inventory Stack (nested in Owner tabs)
@@ -59,7 +58,7 @@ export type TeamStackParamList = {
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   OwnerMain: NavigatorScreenParams<OwnerTabParamList>;
-  CashierMain: NavigatorScreenParams<CashierTabParamList>;
+  CashierMain: NavigatorScreenParams<CashierStackParamList>;
 };
 
 // Screen props types
@@ -69,8 +68,8 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
 export type OwnerTabScreenProps<T extends keyof OwnerTabParamList> =
   BottomTabScreenProps<OwnerTabParamList, T>;
 
-export type CashierTabScreenProps<T extends keyof CashierTabParamList> =
-  BottomTabScreenProps<CashierTabParamList, T>;
+export type CashierStackScreenProps<T extends keyof CashierStackParamList> =
+  NativeStackScreenProps<CashierStackParamList, T>;
 
 export type InventoryStackScreenProps<T extends keyof InventoryStackParamList> =
   NativeStackScreenProps<InventoryStackParamList, T>;

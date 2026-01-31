@@ -127,7 +127,12 @@
     "language": "Til",
     "account": "Hisob",
     "about": "Ilova haqida",
-    "version": "Versiya"
+    "version": "Versiya",
+    "viewMode": "Ko'rish rejimi",
+    "cashierMode": "Kassir rejimi",
+    "ownerMode": "Egasi rejimi",
+    "cashierModeHint": "Kassa, Sotuvlar va asosiy Sozlamalar",
+    "ownerModeHint": "Hisobotlar, Ombor, Sotuvlar va Sozlamalar"
   },
   "validation": {
     "required": "Bu maydon talab qilinadi",

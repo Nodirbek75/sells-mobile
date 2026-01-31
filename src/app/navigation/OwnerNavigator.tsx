@@ -1,13 +1,14 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { OwnerTabParamList, InventoryStackParamList, SalesStackParamList, SettingsStackParamList } from './types';
 import { colors } from '../../constants';
+import { useSettingsStore } from '../../store';
+import { CashierNavigator } from './CashierNavigator';
 
 // Screens
-import { POSScreen } from '../../features/pos/screens/POSScreen';
 import { InventoryScreen } from '../../features/inventory/screens/InventoryScreen';
 import { ProductFormScreen } from '../../features/inventory/screens/ProductFormScreen';
 import { StockAdjustmentScreen } from '../../features/inventory/screens/StockAdjustmentScreen';
@@ -93,20 +94,7 @@ const SettingsNavigator: React.FC = () => {
   );
 };
 
-// Simple text-based tab icons (replace with actual icons later)
-const TabIcon: React.FC<{ name: string; color: string }> = ({ name, color }) => {
-  const icons: Record<string, string> = {
-    pos: '💰',
-    inventory: '📦',
-    sales: '📋',
-    reports: '📊',
-    settings: '⚙️',
-  };
-
-  return <Text style={{ fontSize: 20, color }}>{icons[name] || '•'}</Text>;
-};
-
-export const OwnerNavigator: React.FC = () => {
+const OwnerTabNavigator: React.FC = () => {
   const { t } = useTranslation();
 
   return (
@@ -121,11 +109,13 @@ export const OwnerNavigator: React.FC = () => {
       }}
     >
       <Tab.Screen
-        name="POS"
-        component={POSScreen}
+        name="Reports"
+        component={ReportsScreen}
         options={{
-          tabBarLabel: t('pos.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="pos" color={color} />,
+          tabBarLabel: t('reports.title'),
+          tabBarIcon: ({ color }) => (
+            <Icon name="chart-bar" size={24} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -133,7 +123,9 @@ export const OwnerNavigator: React.FC = () => {
         component={InventoryNavigator}
         options={{
           tabBarLabel: t('inventory.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="inventory" color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Icon name="package-variant" size={24} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -141,15 +133,9 @@ export const OwnerNavigator: React.FC = () => {
         component={SalesNavigator}
         options={{
           tabBarLabel: t('sales.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="sales" color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="Reports"
-        component={ReportsScreen}
-        options={{
-          tabBarLabel: t('reports.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="reports" color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Icon name="receipt" size={24} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -157,9 +143,23 @@ export const OwnerNavigator: React.FC = () => {
         component={SettingsNavigator}
         options={{
           tabBarLabel: t('settings.title'),
-          tabBarIcon: ({ color }) => <TabIcon name="settings" color={color} />,
+          tabBarIcon: ({ color }) => (
+            <Icon name="cog" size={24} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>
   );
+};
+
+export const OwnerNavigator: React.FC = () => {
+  const { ownerViewMode } = useSettingsStore();
+
+  // If owner is in cashier mode, show the CashierNavigator
+  if (ownerViewMode === 'cashier') {
+    return <CashierNavigator />;
+  }
+
+  // Default: Owner mode with bottom tabs (Reports, Inventory, Sales, Settings)
+  return <OwnerTabNavigator />;
 };

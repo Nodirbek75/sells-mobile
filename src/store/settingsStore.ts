@@ -5,6 +5,7 @@ import { Store, Currency } from '../types';
 import { config, getDeviceId, setDeviceId } from '../constants';
 
 type Language = 'uz' | 'ru' | 'en';
+export type OwnerViewMode = 'cashier' | 'owner';
 
 interface SettingsState {
   store: Store | null;
@@ -12,6 +13,7 @@ interface SettingsState {
   deviceId: string;
   isOnline: boolean;
   lastSyncAt: Date | null;
+  ownerViewMode: OwnerViewMode;
 }
 
 interface SettingsActions {
@@ -21,6 +23,7 @@ interface SettingsActions {
   setOnlineStatus: (isOnline: boolean) => void;
   setLastSyncAt: (date: Date | null) => void;
   initializeDeviceId: () => void;
+  setOwnerViewMode: (mode: OwnerViewMode) => void;
 }
 
 const initialState: SettingsState = {
@@ -29,6 +32,7 @@ const initialState: SettingsState = {
   deviceId: '',
   isOnline: true,
   lastSyncAt: null,
+  ownerViewMode: 'owner',
 };
 
 export const useSettingsStore = create<SettingsState & SettingsActions>()(
@@ -60,6 +64,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
           set({ deviceId: newId });
         }
       },
+
+      setOwnerViewMode: (mode) => set({ ownerViewMode: mode }),
     }),
     {
       name: 'settings-storage',
@@ -69,6 +75,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         language: state.language,
         deviceId: state.deviceId,
         lastSyncAt: state.lastSyncAt,
+        ownerViewMode: state.ownerViewMode,
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.deviceId) {

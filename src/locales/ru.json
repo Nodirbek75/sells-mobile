@@ -127,7 +127,12 @@
     "language": "Язык",
     "account": "Аккаунт",
     "about": "О приложении",
-    "version": "Версия"
+    "version": "Версия",
+    "viewMode": "Режим просмотра",
+    "cashierMode": "Режим кассира",
+    "ownerMode": "Режим владельца",
+    "cashierModeHint": "Касса, Продажи и базовые Настройки",
+    "ownerModeHint": "Отчёты, Склад, Продажи и Настройки"
   },
   "validation": {
     "required": "Это поле обязательно",

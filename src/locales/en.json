@@ -127,7 +127,12 @@
     "language": "Language",
     "account": "Account",
     "about": "About",
-    "version": "Version"
+    "version": "Version",
+    "viewMode": "View Mode",
+    "cashierMode": "Cashier Mode",
+    "ownerMode": "Owner Mode",
+    "cashierModeHint": "POS, Sales, and basic Settings",
+    "ownerModeHint": "Reports, Inventory, Sales, and Settings"
   },
   "validation": {
     "required": "This field is required",
