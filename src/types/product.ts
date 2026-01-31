@@ -1,9 +1,28 @@
+export interface Category {
+  id: string;
+  storeId: string;
+  name: string;
+  icon?: string;
+  color?: string;
+  order: number;
+  isDefault?: boolean; // true = global default category, false/undefined = store-specific
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CategoryFormData {
+  name: string;
+  icon?: string;
+  color?: string;
+}
+
 export interface Product {
   id: string;
   storeId: string;
   name: string;
   barcode?: string;
   price: number;
+  categoryId?: string;
   stockQuantity: number;
   lowStockThreshold: number;
   isActive: boolean;
@@ -15,6 +34,7 @@ export interface ProductFormData {
   name: string;
   barcode?: string;
   price: number;
+  categoryId?: string;
   stockQuantity: number;
   lowStockThreshold: number;
   isActive: boolean;

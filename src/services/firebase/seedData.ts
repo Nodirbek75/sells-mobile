@@ -1,6 +1,58 @@
 import { v4 as uuidv4 } from 'uuid';
+import firestore from '@react-native-firebase/firestore';
 import { createProduct } from './firestore';
-import { Product } from '../../types';
+import { db } from './config';
+import { Product, Category } from '../../types';
+
+// Default categories available to all stores
+const defaultCategories: Omit<Category, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>[] = [
+  { name: 'Food', icon: 'food', color: '#4CAF50', order: 0, isDefault: true },
+  { name: 'Drinks', icon: 'cup', color: '#2196F3', order: 1, isDefault: true },
+  { name: 'Household', icon: 'home', color: '#FF9800', order: 2, isDefault: true },
+  { name: 'Personal Care', icon: 'face-woman', color: '#E91E63', order: 3, isDefault: true },
+  { name: 'Other', icon: 'package-variant', color: '#9E9E9E', order: 4, isDefault: true },
+];
+
+// Seed default categories (call once from admin/setup)
+export const seedDefaultCategories = async (): Promise<{ success: boolean; count: number; error?: string }> => {
+  try {
+    const batch = db().batch();
+    let count = 0;
+
+    for (const categoryData of defaultCategories) {
+      const id = uuidv4();
+      const categoryRef = db().collection('defaultCategories').doc(id);
+
+      batch.set(categoryRef, {
+        ...categoryData,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        updatedAt: firestore.FieldValue.serverTimestamp(),
+      });
+      count++;
+    }
+
+    await batch.commit();
+    console.log(`Seeded ${count} default categories`);
+    return { success: true, count };
+  } catch (error: any) {
+    console.error('Error seeding default categories:', error);
+    return { success: false, count: 0, error: error.message };
+  }
+};
+
+// Check if default categories exist and create them if not
+export const ensureDefaultCategories = async (): Promise<void> => {
+  try {
+    const snapshot = await db().collection('defaultCategories').limit(1).get();
+
+    if (snapshot.empty) {
+      console.log('No default categories found, seeding...');
+      await seedDefaultCategories();
+    }
+  } catch (error) {
+    console.error('Error ensuring default categories:', error);
+  }
+};
 
 // Sample products for a typical store in Uzbekistan
 const sampleProducts: Omit<Product, 'id' | 'storeId' | 'createdAt' | 'updatedAt'>[] = [

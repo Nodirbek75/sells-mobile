@@ -1,6 +1,6 @@
 import firestore from '@react-native-firebase/firestore';
 import { db } from './config';
-import { Product, Sale, Store, StockMovement } from '../../types';
+import { Product, Sale, Store, StockMovement, Category } from '../../types';
 
 // ==================== STORE OPERATIONS ====================
 
@@ -91,6 +91,7 @@ export const getProducts = async (storeId: string): Promise<Product[]> => {
       name: data.name || '',
       barcode: data.barcode,
       price: data.price || 0,
+      categoryId: data.categoryId,
       stockQuantity: data.stockQuantity || 0,
       lowStockThreshold: data.lowStockThreshold || 5,
       isActive: data.isActive !== false,
@@ -118,6 +119,7 @@ export const subscribeToProducts = (
           name: data.name || '',
           barcode: data.barcode,
           price: data.price || 0,
+          categoryId: data.categoryId,
           stockQuantity: data.stockQuantity || 0,
           lowStockThreshold: data.lowStockThreshold || 5,
           isActive: data.isActive !== false,
@@ -127,6 +129,197 @@ export const subscribeToProducts = (
       });
       callback(products);
     });
+};
+
+// ==================== CATEGORY OPERATIONS ====================
+
+// Default categories (global, shared across all stores)
+export const getDefaultCategories = async (): Promise<Category[]> => {
+  const snapshot = await db()
+    .collection('defaultCategories')
+    .orderBy('order')
+    .get();
+
+  return snapshot.docs.map((doc) => {
+    const data = doc.data();
+    return {
+      id: doc.id,
+      storeId: '', // Default categories don't belong to a specific store
+      name: data.name || '',
+      icon: data.icon,
+      color: data.color,
+      order: data.order || 0,
+      isDefault: true,
+      createdAt: data.createdAt?.toDate() || new Date(),
+      updatedAt: data.updatedAt?.toDate() || new Date(),
+    } as Category;
+  });
+};
+
+export const subscribeToDefaultCategories = (
+  callback: (categories: Category[]) => void
+) => {
+  return db()
+    .collection('defaultCategories')
+    .orderBy('order')
+    .onSnapshot((snapshot) => {
+      const categories = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          storeId: '',
+          name: data.name || '',
+          icon: data.icon,
+          color: data.color,
+          order: data.order || 0,
+          isDefault: true,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+        } as Category;
+      });
+      callback(categories);
+    });
+};
+
+// Store-specific categories (custom categories for a specific store)
+export const createCategory = async (storeId: string, category: Category): Promise<void> => {
+  await db()
+    .collection('stores')
+    .doc(storeId)
+    .collection('categories')
+    .doc(category.id)
+    .set({
+      ...category,
+      isDefault: false,
+      createdAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: firestore.FieldValue.serverTimestamp(),
+    });
+};
+
+export const updateCategory = async (
+  storeId: string,
+  categoryId: string,
+  updates: Partial<Category>
+): Promise<void> => {
+  await db()
+    .collection('stores')
+    .doc(storeId)
+    .collection('categories')
+    .doc(categoryId)
+    .update({
+      ...updates,
+      updatedAt: firestore.FieldValue.serverTimestamp(),
+    });
+};
+
+export const deleteCategory = async (storeId: string, categoryId: string): Promise<void> => {
+  await db()
+    .collection('stores')
+    .doc(storeId)
+    .collection('categories')
+    .doc(categoryId)
+    .delete();
+};
+
+export const getStoreCategories = async (storeId: string): Promise<Category[]> => {
+  const snapshot = await db()
+    .collection('stores')
+    .doc(storeId)
+    .collection('categories')
+    .orderBy('order')
+    .get();
+
+  return snapshot.docs.map((doc) => {
+    const data = doc.data();
+    return {
+      id: doc.id,
+      storeId,
+      name: data.name || '',
+      icon: data.icon,
+      color: data.color,
+      order: data.order || 0,
+      isDefault: false,
+      createdAt: data.createdAt?.toDate() || new Date(),
+      updatedAt: data.updatedAt?.toDate() || new Date(),
+    } as Category;
+  });
+};
+
+// Combined: Get both default and store-specific categories
+export const getCategories = async (storeId: string): Promise<Category[]> => {
+  const [defaultCategories, storeCategories] = await Promise.all([
+    getDefaultCategories(),
+    getStoreCategories(storeId),
+  ]);
+
+  // Combine: default categories first, then store-specific
+  return [...defaultCategories, ...storeCategories];
+};
+
+// Combined subscription: Listen to both default and store-specific categories
+export const subscribeToCategories = (
+  storeId: string,
+  callback: (categories: Category[]) => void
+) => {
+  let defaultCategories: Category[] = [];
+  let storeCategories: Category[] = [];
+
+  const updateCallback = () => {
+    // Combine: default categories first (sorted by order), then store categories
+    callback([...defaultCategories, ...storeCategories]);
+  };
+
+  // Subscribe to default categories
+  const unsubscribeDefault = db()
+    .collection('defaultCategories')
+    .orderBy('order')
+    .onSnapshot((snapshot) => {
+      defaultCategories = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          storeId: '',
+          name: data.name || '',
+          icon: data.icon,
+          color: data.color,
+          order: data.order || 0,
+          isDefault: true,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+        } as Category;
+      });
+      updateCallback();
+    });
+
+  // Subscribe to store-specific categories
+  const unsubscribeStore = db()
+    .collection('stores')
+    .doc(storeId)
+    .collection('categories')
+    .orderBy('order')
+    .onSnapshot((snapshot) => {
+      storeCategories = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          storeId,
+          name: data.name || '',
+          icon: data.icon,
+          color: data.color,
+          order: data.order || 0,
+          isDefault: false,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+        } as Category;
+      });
+      updateCallback();
+    });
+
+  // Return a function that unsubscribes from both
+  return () => {
+    unsubscribeDefault();
+    unsubscribeStore();
+  };
 };
 
 // ==================== SALE OPERATIONS ====================

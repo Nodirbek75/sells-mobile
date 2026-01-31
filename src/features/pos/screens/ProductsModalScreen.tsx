@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,13 +9,15 @@ import {
   Dimensions,
   Pressable,
   Animated,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing, fontSize, fontWeight, borderRadius } from '../../../constants';
-import { useSettingsStore, useProductStore, useCartStore } from '../../../store';
+import { useSettingsStore, useProductStore, useCartStore, useCategoryStore, useAuthStore } from '../../../store';
 import { Product } from '../../../types';
 import { formatCurrency } from '../../../shared/utils';
+import { subscribeToCategories } from '../../../services/firebase';
 
 interface ProductsModalScreenProps {
   onClose: () => void;
@@ -87,11 +89,31 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
   const { store } = useSettingsStore();
   const { products } = useProductStore();
   const { addItem } = useCartStore();
+  const { user } = useAuthStore();
+  const { categories, setCategories } = useCategoryStore();
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  // Subscribe to categories from Firebase
+  useEffect(() => {
+    if (!user?.storeId) return;
+
+    const unsubscribe = subscribeToCategories(user.storeId, (fetchedCategories) => {
+      setCategories(fetchedCategories);
+    });
+
+    return () => unsubscribe();
+  }, [user?.storeId, setCategories]);
 
   const activeProducts = useMemo(() => {
     let filtered = products.filter(p => p.isActive);
 
+    // Filter by category
+    if (selectedCategoryId) {
+      filtered = filtered.filter(p => p.categoryId === selectedCategoryId);
+    }
+
+    // Filter by search query
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -102,7 +124,7 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
     }
 
     return filtered;
-  }, [products, searchQuery]);
+  }, [products, searchQuery, selectedCategoryId]);
 
   const handleProductPress = useCallback(
     (product: Product) => {
@@ -159,6 +181,55 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
             autoCorrect={false}
           />
         </View>
+
+        {/* Category Tabs */}
+        {categories.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryTabsContainer}
+            style={styles.categoryTabs}
+          >
+            {/* All Categories Tab */}
+            <TouchableOpacity
+              style={[
+                styles.categoryTab,
+                selectedCategoryId === null && styles.categoryTabActive,
+              ]}
+              onPress={() => setSelectedCategoryId(null)}
+            >
+              <Text
+                style={[
+                  styles.categoryTabText,
+                  selectedCategoryId === null && styles.categoryTabTextActive,
+                ]}
+              >
+                {t('inventory.allCategories')}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Individual Category Tabs */}
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category.id}
+                style={[
+                  styles.categoryTab,
+                  selectedCategoryId === category.id && styles.categoryTabActive,
+                ]}
+                onPress={() => setSelectedCategoryId(category.id)}
+              >
+                <Text
+                  style={[
+                    styles.categoryTabText,
+                    selectedCategoryId === category.id && styles.categoryTabTextActive,
+                  ]}
+                >
+                  {category.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
       </SafeAreaView>
 
       {/* Products Grid */}
@@ -290,5 +361,33 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: fontSize.md,
     color: colors.textSecondary,
+  },
+  // Category tabs styles
+  categoryTabs: {
+    maxHeight: 44,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  categoryTabsContainer: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+  },
+  categoryTab: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.surfaceVariant,
+  },
+  categoryTabActive: {
+    backgroundColor: colors.primary,
+  },
+  categoryTabText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: colors.textSecondary,
+  },
+  categoryTabTextActive: {
+    color: colors.surface,
   },
 });

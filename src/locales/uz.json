@@ -92,7 +92,23 @@
     "currentStock": "Joriy zaxira",
     "newStock": "Yangi zaxira",
     "adjustment": "O'zgartirish",
-    "reason": "Sabab"
+    "reason": "Sabab",
+    "category": "Kategoriya",
+    "selectCategory": "Kategoriyani tanlang",
+    "noCategory": "Kategoriyasiz",
+    "allCategories": "Barchasi"
+  },
+  "categories": {
+    "title": "Kategoriyalar",
+    "addCategory": "Kategoriya qo'shish",
+    "editCategory": "Kategoriyani tahrirlash",
+    "categoryName": "Kategoriya nomi",
+    "categoryNamePlaceholder": "Kategoriya nomini kiriting",
+    "newCategory": "Yangi kategoriya",
+    "deleteCategory": "Kategoriyani o'chirish",
+    "deleteCategoryConfirm": "Haqiqatan ham bu kategoriyani o'chirmoqchimisiz? Bu kategoriyaga tegishli mahsulotlar kategoriyasiz bo'lib qoladi.",
+    "noCategories": "Hali kategoriyalar yo'q",
+    "addFirst": "Birinchi kategoriyani qo'shing"
   },
   "sales": {
     "title": "Sotuvlar",

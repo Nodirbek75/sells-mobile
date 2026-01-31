@@ -92,7 +92,23 @@
     "currentStock": "Текущий остаток",
     "newStock": "Новый остаток",
     "adjustment": "Корректировка",
-    "reason": "Причина"
+    "reason": "Причина",
+    "category": "Категория",
+    "selectCategory": "Выбрать категорию",
+    "noCategory": "Без категории",
+    "allCategories": "Все"
+  },
+  "categories": {
+    "title": "Категории",
+    "addCategory": "Добавить категорию",
+    "editCategory": "Редактировать категорию",
+    "categoryName": "Название категории",
+    "categoryNamePlaceholder": "Введите название категории",
+    "newCategory": "Новая категория",
+    "deleteCategory": "Удалить категорию",
+    "deleteCategoryConfirm": "Вы уверены, что хотите удалить эту категорию? Товары в этой категории станут без категории.",
+    "noCategories": "Категорий пока нет",
+    "addFirst": "Добавьте первую категорию"
   },
   "sales": {
     "title": "Продажи",
