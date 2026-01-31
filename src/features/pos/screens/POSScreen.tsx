@@ -32,6 +32,7 @@ import {
   fontSize,
   fontWeight,
   borderRadius,
+  fontFamily,
 } from '../../../constants';
 import {
   useSettingsStore,
@@ -401,7 +402,7 @@ export const POSScreen: React.FC = () => {
           activeOpacity={0.8}
         >
           <Icon name="magnify" size={24} color={colors.textPrimary} />
-          <Text>Search</Text>
+          <Text style={styles.actionButtonTxt}>{t('common.search')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -580,8 +581,8 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     backgroundColor: colors.surface,
     marginHorizontal: spacing.xs,
     borderRadius: borderRadius.full,
@@ -590,6 +591,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+  },
+  actionButtonTxt: {
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.md,
+    marginLeft: spacing.xs,
   },
   // Search Overlay Styles
   searchOverlay: {
