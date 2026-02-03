@@ -7,8 +7,15 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CartItem as CartItemType, Currency } from '../../../types';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
 import { formatCurrency } from '../../../shared/utils';
 import { CartItemComponent } from './CartItem';
 import { Button } from '../../../shared/components';
@@ -42,49 +49,72 @@ export const Cart: React.FC<CartProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>{t('pos.cart')}</Text>
+        <View style={styles.titleRow}>
+          <Icon name="cart-outline" size={20} color={colors.textPrimary} />
+          <Text style={styles.title}>{t('pos.cart')}</Text>
+          {hasItems && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{items.length}</Text>
+            </View>
+          )}
+        </View>
         {hasItems && (
-          <TouchableOpacity onPress={onClearCart}>
-            <Text style={styles.clearText}>{t('pos.clearCart')}</Text>
+          <TouchableOpacity
+            style={styles.clearButton}
+            onPress={onClearCart}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Icon name="delete-outline" size={18} color={colors.error} />
           </TouchableOpacity>
         )}
       </View>
 
       {hasItems ? (
         <>
-          <ScrollView style={styles.itemsList} showsVerticalScrollIndicator={false}>
-            {items.map((item) => (
+          <ScrollView
+            style={styles.itemsList}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.itemsListContent}
+          >
+            {items.map(item => (
               <CartItemComponent
                 key={item.productId}
                 item={item}
                 currency={currency}
-                onIncrement={() => onUpdateQuantity(item.productId, item.quantity + 1)}
-                onDecrement={() => onUpdateQuantity(item.productId, item.quantity - 1)}
+                onIncrement={() =>
+                  onUpdateQuantity(item.productId, item.quantity + 1)
+                }
+                onDecrement={() =>
+                  onUpdateQuantity(item.productId, item.quantity - 1)
+                }
                 onRemove={() => onRemoveItem(item.productId)}
               />
             ))}
           </ScrollView>
 
           <View style={styles.summary}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>{t('pos.subtotal')}</Text>
-              <Text style={styles.summaryValue}>
-                {formatCurrency(subtotal, currency)}
-              </Text>
-            </View>
-
             {discount > 0 && (
-              <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>{t('pos.discount')}</Text>
-                <Text style={[styles.summaryValue, styles.discountValue]}>
-                  -{formatCurrency(discount, currency)}
-                </Text>
-              </View>
+              <>
+                <View style={styles.summaryRow}>
+                  <Text style={styles.summaryLabel}>{t('pos.subtotal')}</Text>
+                  <Text style={styles.summaryValue}>
+                    {formatCurrency(subtotal, currency)}
+                  </Text>
+                </View>
+
+                <View style={styles.summaryRow}>
+                  <Text style={styles.summaryLabel}>{t('pos.discount')}</Text>
+                  <Text style={[styles.summaryValue, styles.discountValue]}>
+                    -{formatCurrency(discount, currency)}
+                  </Text>
+                </View>
+
+                <View style={styles.divider} />
+              </>
             )}
 
-            <View style={styles.divider} />
-
-            <View style={styles.summaryRow}>
+            <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>{t('pos.total')}</Text>
               <Text style={styles.totalValue}>
                 {formatCurrency(total, currency)}
@@ -101,7 +131,9 @@ export const Cart: React.FC<CartProps> = ({
         </>
       ) : (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyIcon}>🛒</Text>
+          <View style={styles.emptyIconContainer}>
+            <Icon name="cart-off" size={40} color={colors.textDisabled} />
+          </View>
           <Text style={styles.emptyText}>{t('pos.emptyCart')}</Text>
           <Text style={styles.emptyHint}>{t('pos.addProducts')}</Text>
         </View>
@@ -113,7 +145,7 @@ export const Cart: React.FC<CartProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: spacing.md,
+    marginBottom: spacing.sm,
   },
   header: {
     flexDirection: 'row',
@@ -121,24 +153,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   title: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
     color: colors.textPrimary,
   },
-  clearText: {
-    fontSize: fontSize.sm,
-    color: colors.error,
+  badge: {
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  badgeText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold,
+    color: colors.textInverse,
+  },
+  clearButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surfaceVariant,
   },
   itemsList: {
     flex: 1,
-    marginBottom: spacing.md,
+  },
+  itemsListContent: {
+    paddingBottom: spacing.sm,
   },
   summary: {
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -163,6 +222,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     marginVertical: spacing.sm,
   },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   totalLabel: {
     fontSize: fontSize.md,
     fontWeight: fontWeight.semibold,
@@ -178,12 +242,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyIcon: {
-    fontSize: 48,
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.surfaceVariant,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing.md,
   },
   emptyText: {
     fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },

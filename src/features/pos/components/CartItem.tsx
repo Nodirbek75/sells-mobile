@@ -1,12 +1,14 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CartItem as CartItemType, Currency } from '../../../types';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
 import { formatCurrency } from '../../../shared/utils';
 
 interface CartItemProps {
@@ -27,112 +29,123 @@ export const CartItemComponent: React.FC<CartItemProps> = ({
   const itemTotal = item.unitPrice * item.quantity - item.discount;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.info}>
+    <View style={styles.card}>
+      <View style={styles.header}>
         <Text style={styles.name} numberOfLines={1}>
           {item.productName}
         </Text>
-        <Text style={styles.price}>
-          {formatCurrency(item.unitPrice, currency)} x {item.quantity}
-        </Text>
+        <TouchableOpacity
+          style={styles.removeButton}
+          onPress={onRemove}
+          activeOpacity={0.6}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Icon name="close" size={14} color={colors.textSecondary} />
+        </TouchableOpacity>
       </View>
 
-      <View style={styles.controls}>
+      <View style={styles.footer}>
+        <Text style={styles.unitPrice}>
+          {formatCurrency(item.unitPrice, currency)}
+        </Text>
+
         <View style={styles.quantityControls}>
           <TouchableOpacity
             style={styles.quantityButton}
             onPress={onDecrement}
+            activeOpacity={0.7}
           >
-            <Text style={styles.quantityButtonText}>−</Text>
+            <Icon name="minus" size={16} color={colors.primary} />
           </TouchableOpacity>
-          <Text style={styles.quantity}>{item.quantity}</Text>
+          <View style={styles.quantityDisplay}>
+            <Text style={styles.quantity}>{item.quantity}</Text>
+          </View>
           <TouchableOpacity
             style={styles.quantityButton}
             onPress={onIncrement}
+            activeOpacity={0.7}
           >
-            <Text style={styles.quantityButtonText}>+</Text>
+            <Icon name="plus" size={16} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.total}>
-          {formatCurrency(itemTotal, currency)}
-        </Text>
-
-        <TouchableOpacity style={styles.removeButton} onPress={onRemove}>
-          <Text style={styles.removeButtonText}>✕</Text>
-        </TouchableOpacity>
+        <Text style={styles.total}>{formatCurrency(itemTotal, currency)}</Text>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.sm,
-    padding: spacing.sm,
-    marginBottom: spacing.xs,
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  info: {
-    marginBottom: spacing.xs,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
   },
   name: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
+    flex: 1,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
     color: colors.textPrimary,
-    marginBottom: 2,
+    marginRight: spacing.sm,
   },
-  price: {
-    fontSize: fontSize.xs,
-    color: colors.textSecondary,
+  removeButton: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 11,
+    backgroundColor: colors.surfaceVariant,
   },
-  controls: {
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  unitPrice: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+    flex: 1,
+  },
   quantityControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: borderRadius.lg,
+    overflow: 'hidden',
   },
   quantityButton: {
-    width: 28,
-    height: 28,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quantityButtonText: {
-    fontSize: fontSize.lg,
-    color: colors.primary,
-    fontWeight: fontWeight.medium,
+  quantityDisplay: {
+    height: 34,
+    paddingHorizontal: spacing.xs,
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    minWidth: 36,
   },
   quantity: {
     fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
+    fontWeight: fontWeight.bold,
     color: colors.textPrimary,
-    minWidth: 24,
     textAlign: 'center',
   },
   total: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
-    color: colors.textPrimary,
-  },
-  removeButton: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.errorLight,
-    borderRadius: borderRadius.sm,
-  },
-  removeButtonText: {
-    fontSize: fontSize.sm,
-    color: colors.error,
-    fontWeight: fontWeight.medium,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.bold,
+    color: colors.primary,
+    flex: 1,
+    textAlign: 'right',
   },
 });

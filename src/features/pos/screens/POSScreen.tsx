@@ -344,6 +344,7 @@ export const POSScreen: React.FC = () => {
         backgroundColor: colors.surface,
         paddingVertical: 10,
         paddingHorizontal: 20,
+        paddingBottom: insets.bottom,
       }}
     >
       <View style={styles.cartContainer}>
@@ -390,7 +391,7 @@ export const POSScreen: React.FC = () => {
         )}
       </View>
 
-      <View style={[styles.floatingBar, { bottom: insets.bottom }]}>
+      <View style={styles.floatingBar}>
         <TouchableOpacity
           style={[styles.actionButton, [{ paddingHorizontal: spacing.lg }]]}
           onPress={handleSearchPress}
