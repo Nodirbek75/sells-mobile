@@ -10,7 +10,8 @@ import { LoadingSpinner } from '../../shared/components';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const RootNavigator: React.FC = () => {
-  const { isAuthenticated, isLoading, user, isStoreSetupComplete } = useAuthStore();
+  const { isAuthenticated, isLoading, user, isStoreSetupComplete } =
+    useAuthStore();
 
   if (isLoading) {
     return <LoadingSpinner fullScreen message="Loading..." />;

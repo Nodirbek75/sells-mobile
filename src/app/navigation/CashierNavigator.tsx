@@ -3,7 +3,11 @@ import { TouchableOpacity, StyleSheet } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { CashierStackParamList, SalesStackParamList, SettingsStackParamList } from './types';
+import {
+  CashierStackParamList,
+  SalesStackParamList,
+  SettingsStackParamList,
+} from './types';
 import { colors, spacing } from '../../constants';
 
 // Screens
@@ -11,7 +15,10 @@ import { POSScreen } from '../../features/pos/screens/POSScreen';
 import { SalesHistoryScreen } from '../../features/sales/screens/SalesHistoryScreen';
 import { SaleDetailScreen } from '../../features/sales/screens/SaleDetailScreen';
 import { SettingsScreen } from '../../features/settings/screens/SettingsScreen';
-import { CashierManagementScreen, AddCashierScreen } from '../../features/team/screens';
+import {
+  CashierManagementScreen,
+  AddCashierScreen,
+} from '../../features/team/screens';
 import { useAuthStore } from '../../store';
 
 const Stack = createNativeStackNavigator<CashierStackParamList>();
@@ -77,12 +84,13 @@ export const CashierNavigator: React.FC = () => {
         component={POSScreen}
         options={({ navigation }) => ({
           title: t('pos.title'),
+          headerShadowVisible: false,
           headerLeft: () => (
             <TouchableOpacity
               style={styles.headerButton}
               onPress={() => navigation.navigate('Sales' as never)}
             >
-              <Icon name="receipt" size={24} color={colors.primary} />
+              <Icon name="receipt" size={24} color={colors.primaryDark} />
             </TouchableOpacity>
           ),
           headerRight: () => (
@@ -90,7 +98,7 @@ export const CashierNavigator: React.FC = () => {
               style={styles.headerButton}
               onPress={() => navigation.navigate('Settings' as never)}
             >
-              <Icon name="cog" size={24} color={colors.primary} />
+              <Icon name="cogs" size={24} color={colors.primaryDark} />
             </TouchableOpacity>
           ),
         })}

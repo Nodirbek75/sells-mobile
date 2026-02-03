@@ -1,8 +1,8 @@
 export const colors = {
   // Primary
-  primary: '#2563EB',
-  primaryDark: '#1D4ED8',
-  primaryLight: '#3B82F6',
+  primary: '#17B0AB',
+  primaryDark: '#021211',
+  primaryLight: '#4ffff9',
 
   // Secondary
   secondary: '#64748B',

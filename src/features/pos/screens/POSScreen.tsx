@@ -15,7 +15,6 @@ import {
   TextInput,
   Keyboard,
   Animated,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
@@ -86,7 +85,7 @@ export const POSScreen: React.FC = () => {
   const [completedSale, setCompletedSale] = useState<Sale | null>(null);
 
   const searchInputRef = useRef<TextInput>(null);
-  const slideAnim = useRef(new Animated.Value(0)).current;
+  const keyboardHeight = useRef(new Animated.Value(0)).current;
 
   // Calculate subtotal and total
   const subtotal = useMemo(() => {
@@ -116,18 +115,41 @@ export const POSScreen: React.FC = () => {
     }
   }, [searchQuery, products]);
 
-  // Handle search panel animation
+  // Focus search input when shown
   useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: showSearchInput ? 1 : 0,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
-
     if (showSearchInput) {
       setTimeout(() => searchInputRef.current?.focus(), 100);
     }
-  }, [showSearchInput, slideAnim]);
+  }, [showSearchInput]);
+
+  // Handle keyboard events
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const keyboardShowListener = Keyboard.addListener(showEvent, e => {
+      Animated.timing(keyboardHeight, {
+        toValue: e.endCoordinates.height,
+        duration: Platform.OS === 'ios' ? e.duration : 250,
+        useNativeDriver: false,
+      }).start();
+    });
+
+    const keyboardHideListener = Keyboard.addListener(hideEvent, e => {
+      Animated.timing(keyboardHeight, {
+        toValue: 0,
+        duration: Platform.OS === 'ios' ? e.duration : 250,
+        useNativeDriver: false,
+      }).start();
+    });
+
+    return () => {
+      keyboardShowListener.remove();
+      keyboardHideListener.remove();
+    };
+  }, [keyboardHeight]);
 
   const handleProductPress = useCallback(
     (product: Product) => {
@@ -315,27 +337,15 @@ export const POSScreen: React.FC = () => {
     Keyboard.dismiss();
   };
 
-  const translateY = slideAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [300, 0],
-  });
-
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>{t('pos.title')}</Text>
-          {store && <Text style={styles.storeName}>{store.name}</Text>}
-        </View>
-        {items.length > 0 && (
-          <View style={styles.cartBadge}>
-            <Text style={styles.cartBadgeText}>{items.length}</Text>
-          </View>
-        )}
-      </View>
-
-      {/* Main Content */}
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.surface,
+        paddingVertical: 10,
+        paddingHorizontal: 20,
+      }}
+    >
       <View style={styles.cartContainer}>
         {items.length > 0 ? (
           <Cart
@@ -350,58 +360,43 @@ export const POSScreen: React.FC = () => {
             onClearCart={handleClearCart}
           />
         ) : (
-          /* Daily Summary View when cart is empty */
-          <ScrollView
-            style={styles.summaryContainer}
-            contentContainerStyle={styles.summaryContent}
-          >
-            <Text style={styles.summaryTitle}>{t('reports.dailySummary')}</Text>
-
-            {/* Summary Card - matching SalesHistoryScreen design */}
-            <Card style={styles.summaryCard}>
-              <View style={styles.summaryMain}>
-                <Text style={styles.summaryLabel}>
-                  {t('reports.totalRevenue')}
-                </Text>
-                <Text style={styles.summaryValue}>
-                  {formatCurrency(todayRevenue, store?.currency || 'UZS')}
-                </Text>
-                <Text style={styles.summaryCount}>
-                  {todaySales.length} {t('reports.sales')}
-                </Text>
-              </View>
-              <View style={styles.summaryBreakdown}>
-                <View style={styles.breakdownItem}>
-                  <Icon name="cash" size={24} color={colors.success} />
-                  <Text style={styles.breakdownValue}>
-                    {formatCurrency(todayCashSales, store?.currency || 'UZS')}
-                  </Text>
-                </View>
-                <View style={styles.breakdownItem}>
-                  <Icon name="credit-card" size={24} color={colors.primary} />
-                  <Text style={styles.breakdownValue}>
-                    {formatCurrency(todayCardSales, store?.currency || 'UZS')}
-                  </Text>
-                </View>
-              </View>
-            </Card>
-
-            {/* Quick Actions Hint */}
-            <View style={styles.hintContainer}>
-              <Text style={styles.hintText}>{t('pos.addProducts')}</Text>
+          <Card style={styles.summaryCard}>
+            <View style={styles.summaryMain}>
+              <Text style={styles.summaryLabel}>
+                {t('reports.dailySummary')}
+              </Text>
+              <Text style={styles.summaryValue}>
+                {formatCurrency(todayRevenue, store?.currency || 'UZS')}
+              </Text>
+              <Text style={styles.summaryCount}>
+                {todaySales.length} {t('reports.sales')}
+              </Text>
             </View>
-          </ScrollView>
+            <View style={styles.summaryBreakdown}>
+              <View style={styles.breakdownItem}>
+                <Icon name="cash" size={24} color={colors.success} />
+                <Text style={styles.breakdownValue}>
+                  {formatCurrency(todayCashSales, store?.currency || 'UZS')}
+                </Text>
+              </View>
+              <View style={styles.breakdownItem}>
+                <Icon name="credit-card" size={24} color={colors.primary} />
+                <Text style={styles.breakdownValue}>
+                  {formatCurrency(todayCardSales, store?.currency || 'UZS')}
+                </Text>
+              </View>
+            </View>
+          </Card>
         )}
       </View>
 
-      {/* Floating Action Bar */}
-      <View style={styles.floatingBar}>
+      <View style={[styles.floatingBar, { bottom: insets.bottom }]}>
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[styles.actionButton, [{ paddingHorizontal: spacing.lg }]]}
           onPress={handleSearchPress}
           activeOpacity={0.8}
         >
-          <Icon name="magnify" size={24} color={colors.textPrimary} />
+          <Icon name="magnify" size={24} color={colors.primaryLight} />
           <Text style={styles.actionButtonTxt}>{t('common.search')}</Text>
         </TouchableOpacity>
 
@@ -410,7 +405,7 @@ export const POSScreen: React.FC = () => {
           onPress={() => setShowScanner(true)}
           activeOpacity={0.8}
         >
-          <Icon name="barcode-scan" size={24} color={colors.textPrimary} />
+          <Icon name="barcode-scan" size={24} color={colors.primaryLight} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -421,28 +416,28 @@ export const POSScreen: React.FC = () => {
           <Icon
             name="view-grid-plus-outline"
             size={24}
-            color={colors.textPrimary}
+            color={colors.primaryLight}
           />
         </TouchableOpacity>
       </View>
 
       {/* Search Overlay */}
       {showSearchInput && (
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.searchOverlay}
-        >
+        <View style={styles.searchOverlay}>
           <TouchableOpacity
             style={styles.searchBackdrop}
             activeOpacity={1}
             onPress={handleSearchClose}
           />
           <Animated.View
-            style={[styles.searchPanel, { transform: [{ translateY }] }]}
+            style={[styles.searchPanel, { bottom: keyboardHeight }]}
           >
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <View style={styles.searchResults}>
+              <ScrollView
+                style={styles.searchResults}
+                keyboardShouldPersistTaps="handled"
+              >
                 {searchResults.map(product => (
                   <TouchableOpacity
                     key={product.id}
@@ -462,14 +457,14 @@ export const POSScreen: React.FC = () => {
                     </Text>
                   </TouchableOpacity>
                 ))}
-              </View>
+              </ScrollView>
             )}
 
             {/* Search Input */}
             <View
               style={[
                 styles.searchInputContainer,
-                { paddingBottom: insets.bottom },
+                { paddingBottom: insets.bottom || spacing.md },
               ]}
             >
               <TextInput
@@ -491,7 +486,7 @@ export const POSScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
           </Animated.View>
-        </KeyboardAvoidingView>
+        </View>
       )}
 
       {/* Payment Modal */}
@@ -526,7 +521,7 @@ export const POSScreen: React.FC = () => {
       >
         <ProductsModalScreen onClose={() => setShowProductsModal(false)} />
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -573,17 +568,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: spacing.md,
-    backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surface,
+    padding: spacing.md,
+    backgroundColor: colors.primaryDark,
     marginHorizontal: spacing.xs,
     borderRadius: borderRadius.full,
     shadowColor: '#000',
@@ -596,17 +586,21 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: fontSize.md,
     marginLeft: spacing.xs,
+    color: colors.primaryLight,
   },
   // Search Overlay Styles
   searchOverlay: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
   },
   searchBackdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   searchPanel: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: colors.surface,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
