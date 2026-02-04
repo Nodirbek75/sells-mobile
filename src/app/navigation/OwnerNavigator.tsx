@@ -3,7 +3,12 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { OwnerTabParamList, InventoryStackParamList, SalesStackParamList, SettingsStackParamList } from './types';
+import {
+  OwnerTabParamList,
+  InventoryStackParamList,
+  SalesStackParamList,
+  SettingsStackParamList,
+} from './types';
 import { colors } from '../../constants';
 import { useSettingsStore } from '../../store';
 import { CashierNavigator } from './CashierNavigator';
@@ -16,7 +21,10 @@ import { SalesHistoryScreen } from '../../features/sales/screens/SalesHistoryScr
 import { SaleDetailScreen } from '../../features/sales/screens/SaleDetailScreen';
 import { ReportsScreen } from '../../features/reports/screens/ReportsScreen';
 import { SettingsScreen } from '../../features/settings/screens/SettingsScreen';
-import { CashierManagementScreen, AddCashierScreen } from '../../features/team/screens';
+import {
+  CashierManagementScreen,
+  AddCashierScreen,
+} from '../../features/team/screens';
 
 const Tab = createBottomTabNavigator<OwnerTabParamList>();
 const InventoryStack = createNativeStackNavigator<InventoryStackParamList>();
@@ -144,7 +152,7 @@ const OwnerTabNavigator: React.FC = () => {
         options={{
           tabBarLabel: t('settings.title'),
           tabBarIcon: ({ color }) => (
-            <Icon name="cog" size={24} color={color} />
+            <Icon name="cogs" size={24} color={color} />
           ),
         }}
       />

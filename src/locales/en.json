@@ -59,7 +59,8 @@
     "total": "Total",
     "checkout": "Checkout",
     "clearCart": "Clear Cart",
-    "quantity": "Qty"
+    "quantity": "Qty",
+    "addToCart": "Add to Cart"
   },
   "payment": {
     "title": "Payment",

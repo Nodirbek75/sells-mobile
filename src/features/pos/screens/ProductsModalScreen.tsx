@@ -3,88 +3,38 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
-  TextInput,
-  Dimensions,
-  Pressable,
-  Animated,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, fontSize, fontWeight, borderRadius } from '../../../constants';
-import { useSettingsStore, useProductStore, useCartStore, useCategoryStore, useAuthStore } from '../../../store';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {
+  colors,
+  spacing,
+  fontSize,
+  fontWeight,
+  borderRadius,
+} from '../../../constants';
+import {
+  useSettingsStore,
+  useProductStore,
+  useCartStore,
+  useCategoryStore,
+  useAuthStore,
+} from '../../../store';
 import { Product } from '../../../types';
-import { formatCurrency } from '../../../shared/utils';
 import { subscribeToCategories } from '../../../services/firebase';
+import { ProductGrid } from '../components/ProductGrid';
+import { ProductSearchBar } from '../components/ProductSearchBar';
 
 interface ProductsModalScreenProps {
   onClose: () => void;
 }
 
-interface ProductCardProps {
-  item: Product;
-  currency: string;
-  onPress: (product: Product) => void;
-}
-
-const ProductCard: React.FC<ProductCardProps> = React.memo(({ item, currency, onPress }) => {
-  const { t } = useTranslation();
-  const isOutOfStock = item.stockQuantity <= 0;
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
-
-  const handlePressIn = () => {
-    if (!isOutOfStock) {
-      Animated.spring(scaleAnim, {
-        toValue: 0.95,
-        useNativeDriver: true,
-        speed: 50,
-      }).start();
-    }
-  };
-
-  const handlePressOut = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 50,
-    }).start();
-  };
-
-  return (
-    <Pressable
-      onPress={() => !isOutOfStock && onPress(item)}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      disabled={isOutOfStock}
-    >
-      <Animated.View
-        style={[
-          styles.productCard,
-          isOutOfStock && styles.productCardDisabled,
-          { transform: [{ scale: scaleAnim }] },
-        ]}
-      >
-        <Text style={styles.productName} numberOfLines={2}>
-          {item.name}
-        </Text>
-        <Text style={styles.productPrice}>
-          {formatCurrency(item.price, currency as any)}
-        </Text>
-        {isOutOfStock ? (
-          <Text style={styles.outOfStock}>{t('inventory.outOfStock')}</Text>
-        ) : (
-          <Text style={styles.stock}>
-            {t('inventory.stock')}: {item.stockQuantity}
-          </Text>
-        )}
-      </Animated.View>
-    </Pressable>
-  );
-});
-
-export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClose }) => {
+export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({
+  onClose,
+}) => {
   const { t } = useTranslation();
   const { store } = useSettingsStore();
   const { products } = useProductStore();
@@ -92,15 +42,21 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
   const { user } = useAuthStore();
   const { categories, setCategories } = useCategoryStore();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    null,
+  );
+  const [multiSelect, setMultiSelect] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Subscribe to categories from Firebase
   useEffect(() => {
     if (!user?.storeId) return;
 
-    const unsubscribe = subscribeToCategories(user.storeId, (fetchedCategories) => {
-      setCategories(fetchedCategories);
-    });
+    const unsubscribe = subscribeToCategories(
+      user.storeId,
+      fetchedCategories => {
+        setCategories(fetchedCategories);
+      },
+    );
 
     return () => unsubscribe();
   }, [user?.storeId, setCategories]);
@@ -108,12 +64,10 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
   const activeProducts = useMemo(() => {
     let filtered = products.filter(p => p.isActive);
 
-    // Filter by category
     if (selectedCategoryId) {
       filtered = filtered.filter(p => p.categoryId === selectedCategoryId);
     }
 
-    // Filter by search query
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -134,55 +88,75 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
         quantity: 1,
         unitPrice: product.price,
       });
-      // Close modal after adding product
       onClose();
     },
     [addItem, onClose],
   );
 
-  const renderProduct = useCallback(
-    ({ item }: { item: Product }) => (
-      <ProductCard
-        item={item}
-        currency={store?.currency || 'UZS'}
-        onPress={handleProductPress}
-      />
-    ),
-    [store?.currency, handleProductPress],
-  );
+  const handleAddSelected = useCallback(() => {
+    const selectedProducts = products.filter(p => selectedIds.includes(p.id));
+    selectedProducts.forEach(product => {
+      addItem({
+        productId: product.id,
+        productName: product.name,
+        quantity: 1,
+        unitPrice: product.price,
+      });
+    });
+    setSelectedIds([]);
+    setMultiSelect(false);
+    onClose();
+  }, [selectedIds, products, addItem, onClose]);
 
-  const keyExtractor = useCallback((item: Product) => item.id, []);
+  const toggleMultiSelect = useCallback(() => {
+    setMultiSelect(prev => !prev);
+    if (multiSelect) {
+      setSelectedIds([]);
+    }
+  }, [multiSelect]);
 
   return (
     <View style={styles.container}>
-      {/* Drag Handle */}
       <View style={styles.dragHandleContainer}>
         <View style={styles.dragHandle} />
       </View>
 
-      {/* Header */}
       <SafeAreaView edges={['top']} style={styles.headerSafeArea}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('inventory.products')}</Text>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Text style={styles.closeButtonText}>✕</Text>
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={[
+                styles.headerButton,
+                multiSelect && styles.headerButtonActive,
+              ]}
+              onPress={toggleMultiSelect}
+              activeOpacity={0.7}
+            >
+              <Icon
+                name="checkbox-multiple-marked-outline"
+                size={20}
+                color={multiSelect ? colors.textInverse : colors.textSecondary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={onClose}
+              activeOpacity={0.7}
+            >
+              <Icon name="close" size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* Search */}
         <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('pos.searchProducts')}
-            placeholderTextColor={colors.textDisabled}
+          <ProductSearchBar
             value={searchQuery}
             onChangeText={setSearchQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
+            showScanButton={false}
           />
         </View>
 
-        {/* Category Tabs */}
         {categories.length > 0 && (
           <ScrollView
             horizontal
@@ -190,13 +164,13 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
             contentContainerStyle={styles.categoryTabsContainer}
             style={styles.categoryTabs}
           >
-            {/* All Categories Tab */}
             <TouchableOpacity
               style={[
                 styles.categoryTab,
                 selectedCategoryId === null && styles.categoryTabActive,
               ]}
               onPress={() => setSelectedCategoryId(null)}
+              activeOpacity={0.7}
             >
               <Text
                 style={[
@@ -208,20 +182,22 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
               </Text>
             </TouchableOpacity>
 
-            {/* Individual Category Tabs */}
-            {categories.map((category) => (
+            {categories.map(category => (
               <TouchableOpacity
                 key={category.id}
                 style={[
                   styles.categoryTab,
-                  selectedCategoryId === category.id && styles.categoryTabActive,
+                  selectedCategoryId === category.id &&
+                    styles.categoryTabActive,
                 ]}
                 onPress={() => setSelectedCategoryId(category.id)}
+                activeOpacity={0.7}
               >
                 <Text
                   style={[
                     styles.categoryTabText,
-                    selectedCategoryId === category.id && styles.categoryTabTextActive,
+                    selectedCategoryId === category.id &&
+                      styles.categoryTabTextActive,
                   ]}
                 >
                   {category.name}
@@ -232,27 +208,36 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({ onClos
         )}
       </SafeAreaView>
 
-      {/* Products Grid */}
-      <FlatList
-        data={activeProducts}
-        renderItem={renderProduct}
-        keyExtractor={keyExtractor}
-        numColumns={3}
-        contentContainerStyle={styles.listContainer}
-        columnWrapperStyle={styles.row}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>{t('inventory.products')}</Text>
+      <View style={styles.gridContainer}>
+        <ProductGrid
+          products={activeProducts}
+          currency={store?.currency || 'UZS'}
+          onProductPress={handleProductPress}
+          multiSelect={multiSelect}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+        />
+      </View>
+
+      {multiSelect && selectedIds.length > 0 && (
+        <SafeAreaView edges={['bottom']} style={styles.footerSafeArea}>
+          <View style={styles.footer}>
+            <TouchableOpacity
+              style={styles.addSelectedButton}
+              onPress={handleAddSelected}
+              activeOpacity={0.8}
+            >
+              <Icon name="cart-plus" size={22} color={colors.textInverse} />
+              <Text style={styles.addSelectedText}>
+                {t('pos.addToCart')} ({selectedIds.length})
+              </Text>
+            </TouchableOpacity>
           </View>
-        }
-      />
+        </SafeAreaView>
+      )}
     </View>
   );
 };
-
-const { width } = Dimensions.get('window');
-const cardWidth = (width - spacing.md * 2 - spacing.sm * 2) / 3;
 
 const styles = StyleSheet.create({
   container: {
@@ -286,83 +271,30 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: colors.textPrimary,
   },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  headerButton: {
+    width: 36,
+    height: 36,
+    borderRadius: borderRadius.md,
     backgroundColor: colors.surfaceVariant,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  closeButtonText: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
+  headerButtonActive: {
+    backgroundColor: colors.primary,
   },
   searchContainer: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
   },
-  searchInput: {
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: fontSize.md,
-    color: colors.textPrimary,
-  },
-  listContainer: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  row: {
-    justifyContent: 'flex-start',
-    gap: spacing.sm,
-  },
-  productCard: {
-    width: cardWidth,
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  productCardDisabled: {
-    opacity: 0.5,
-  },
-  productName: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-    minHeight: 36,
-  },
-  productPrice: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.bold,
-    color: colors.primary,
-    marginBottom: spacing.xs,
-  },
-  stock: {
-    fontSize: fontSize.xs,
-    color: colors.textSecondary,
-  },
-  outOfStock: {
-    fontSize: fontSize.xs,
-    color: colors.error,
-    fontWeight: fontWeight.medium,
-  },
-  emptyContainer: {
+  gridContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.md,
   },
-  emptyText: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
-  },
-  // Category tabs styles
   categoryTabs: {
     maxHeight: 44,
     borderBottomWidth: 1,
@@ -388,6 +320,28 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   categoryTabTextActive: {
-    color: colors.surface,
+    color: colors.textInverse,
+  },
+  footerSafeArea: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  footer: {
+    padding: spacing.md,
+  },
+  addSelectedButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    gap: spacing.sm,
+  },
+  addSelectedText: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    color: colors.textInverse,
   },
 });

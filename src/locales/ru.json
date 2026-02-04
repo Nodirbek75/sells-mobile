@@ -59,7 +59,8 @@
     "total": "Итого",
     "checkout": "Оплата",
     "clearCart": "Очистить корзину",
-    "quantity": "Кол-во"
+    "quantity": "Кол-во",
+    "addToCart": "Добавить в корзину"
   },
   "payment": {
     "title": "Оплата",

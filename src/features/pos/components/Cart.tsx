@@ -65,7 +65,7 @@ export const Cart: React.FC<CartProps> = ({
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Icon name="delete-outline" size={18} color={colors.error} />
+            <Icon name="delete-outline" size={24} color={colors.error} />
           </TouchableOpacity>
         )}
       </View>

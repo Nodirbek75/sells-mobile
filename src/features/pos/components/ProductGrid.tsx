@@ -4,195 +4,205 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  Pressable,
+  TouchableOpacity,
   Dimensions,
-  Animated,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Product, Currency } from '../../../types';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
 import { formatCurrency } from '../../../shared/utils';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const NUM_COLUMNS = 3;
+const GRID_GAP = spacing.sm;
+const CARD_WIDTH = (SCREEN_WIDTH - spacing.md * 2 - GRID_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 interface ProductCardProps {
   item: Product;
   currency: Currency;
   onPress: (product: Product) => void;
+  isSelected?: boolean;
 }
 
-const ProductCard = memo<ProductCardProps>(({ item, currency, onPress }) => {
-  const { t } = useTranslation();
-  const isOutOfStock = item.stockQuantity <= 0;
-  const isLowStock = item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+const ProductCard = memo<ProductCardProps>(
+  ({ item, currency, onPress, isSelected = false }) => {
+    const { t } = useTranslation();
+    const isOutOfStock = item.stockQuantity <= 0;
+    const isLowStock =
+      item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
 
-  const handlePressIn = () => {
-    if (!isOutOfStock) {
-      Animated.spring(scaleAnim, {
-        toValue: 0.95,
-        useNativeDriver: true,
-        speed: 50,
-      }).start();
-    }
-  };
-
-  const handlePressOut = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 50,
-    }).start();
-  };
-
-  return (
-    <Pressable
-      onPress={() => !isOutOfStock && onPress(item)}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      disabled={isOutOfStock}
-    >
-      <Animated.View
+    return (
+      <TouchableOpacity
         style={[
-          styles.productCard,
-          isOutOfStock && styles.productCardDisabled,
-          { transform: [{ scale: scaleAnim }] },
+          styles.card,
+          isOutOfStock && styles.cardDisabled,
+          isSelected && styles.cardSelected,
         ]}
+        onPress={() => onPress(item)}
+        disabled={isOutOfStock}
+        activeOpacity={0.7}
       >
-        <View style={styles.productContent}>
-          <Text style={styles.productName} numberOfLines={2}>
-            {item.name}
-          </Text>
-          <Text style={styles.productPrice}>
-            {formatCurrency(item.price, currency)}
-          </Text>
-          <View style={styles.stockContainer}>
-            {isOutOfStock ? (
-              <Text style={styles.outOfStock}>{t('inventory.outOfStock')}</Text>
-            ) : isLowStock ? (
-              <Text style={styles.lowStock}>
-                {t('inventory.stock')}: {item.stockQuantity}
-              </Text>
-            ) : (
-              <Text style={styles.stock}>
-                {t('inventory.stock')}: {item.stockQuantity}
-              </Text>
-            )}
-          </View>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.name}
+        </Text>
+
+        <Text style={styles.price}>{formatCurrency(item.price, currency)}</Text>
+
+        <View style={styles.stockBadge}>
+          {isOutOfStock ? (
+            <Text style={styles.stockOutText}>{t('inventory.outOfStock')}</Text>
+          ) : (
+            <Text style={[styles.stockText, isLowStock && styles.stockLowText]}>
+              {item.stockQuantity} {t('inventory.stock').toLowerCase()}
+            </Text>
+          )}
         </View>
-      </Animated.View>
-    </Pressable>
-  );
-});
+      </TouchableOpacity>
+    );
+  },
+);
 
 interface ProductGridProps {
   products: Product[];
   currency: Currency;
   onProductPress: (product: Product) => void;
   numColumns?: number;
+  multiSelect?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (selectedIds: string[]) => void;
 }
 
-const { width } = Dimensions.get('window');
+export const ProductGrid: React.FC<ProductGridProps> = memo(
+  ({
+    products,
+    currency,
+    onProductPress,
+    numColumns = NUM_COLUMNS,
+    multiSelect = false,
+    selectedIds = [],
+    onSelectionChange,
+  }) => {
+    const { t } = useTranslation();
 
-export const ProductGrid: React.FC<ProductGridProps> = memo(({
-  products,
-  currency,
-  onProductPress,
-  numColumns = 3,
-}) => {
-  const { t } = useTranslation();
+    const handleProductPress = useCallback(
+      (product: Product) => {
+        if (multiSelect && onSelectionChange) {
+          const isSelected = selectedIds.includes(product.id);
+          if (isSelected) {
+            onSelectionChange(selectedIds.filter(id => id !== product.id));
+          } else {
+            onSelectionChange([...selectedIds, product.id]);
+          }
+        } else {
+          onProductPress(product);
+        }
+      },
+      [multiSelect, selectedIds, onSelectionChange, onProductPress],
+    );
 
-  const renderProduct = useCallback(
-    ({ item }: { item: Product }) => (
-      <ProductCard item={item} currency={currency} onPress={onProductPress} />
-    ),
-    [currency, onProductPress]
-  );
+    const renderProduct = useCallback(
+      ({ item }: { item: Product }) => (
+        <ProductCard
+          item={item}
+          currency={currency}
+          onPress={handleProductPress}
+          isSelected={selectedIds.includes(item.id)}
+        />
+      ),
+      [currency, handleProductPress, selectedIds],
+    );
 
-  const keyExtractor = useCallback((item: Product) => item.id, []);
+    const keyExtractor = useCallback((item: Product) => item.id, []);
 
-  const renderEmptyState = useCallback(
-    () => (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>{t('inventory.products')}</Text>
-        <Text style={styles.emptyHint}>{t('inventory.addProduct')}</Text>
-      </View>
-    ),
-    [t]
-  );
+    const renderEmptyState = useCallback(
+      () => (
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIcon}>
+            <Icon
+              name="package-variant-closed"
+              size={48}
+              color={colors.textDisabled}
+            />
+          </View>
+          <Text style={styles.emptyTitle}>{t('inventory.products')}</Text>
+          <Text style={styles.emptySubtitle}>{t('inventory.addProduct')}</Text>
+        </View>
+      ),
+      [t],
+    );
 
-  return (
-    <FlatList
-      data={products}
-      renderItem={renderProduct}
-      keyExtractor={keyExtractor}
-      numColumns={numColumns}
-      contentContainerStyle={styles.listContainer}
-      columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
-      showsVerticalScrollIndicator={false}
-      ListEmptyComponent={renderEmptyState}
-      removeClippedSubviews={true}
-      maxToRenderPerBatch={12}
-      windowSize={5}
-      initialNumToRender={12}
-      getItemLayout={(_, index) => ({
-        length: 120,
-        offset: 120 * Math.floor(index / numColumns),
-        index,
-      })}
-    />
-  );
-});
+    return (
+      <FlatList
+        data={products}
+        renderItem={renderProduct}
+        keyExtractor={keyExtractor}
+        numColumns={numColumns}
+        contentContainerStyle={styles.list}
+        columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={renderEmptyState}
+        extraData={selectedIds}
+      />
+    );
+  },
+);
 
 const styles = StyleSheet.create({
-  listContainer: {
+  list: {
     paddingVertical: spacing.sm,
     flexGrow: 1,
   },
   row: {
-    justifyContent: 'flex-start',
-    gap: spacing.sm,
+    gap: GRID_GAP,
+    marginBottom: GRID_GAP,
   },
-  productCard: {
-    flex: 1,
-    maxWidth: (width - spacing.md * 2 - spacing.sm * 2) / 3,
+  card: {
+    width: CARD_WIDTH,
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
+    padding: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    marginBottom: spacing.sm,
-    overflow: 'hidden',
   },
-  productCardDisabled: {
-    opacity: 0.5,
+  cardDisabled: {
+    opacity: 0.4,
   },
-  productContent: {
-    padding: spacing.sm,
+  cardSelected: {
+    borderColor: colors.primary,
+    borderWidth: 2,
+    backgroundColor: colors.surfaceVariant,
   },
-  productName: {
+  name: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
     color: colors.textPrimary,
-    marginBottom: spacing.xs,
-    minHeight: 36,
+    height: 40,
+    lineHeight: 20,
   },
-  productPrice: {
-    fontSize: fontSize.md,
+  price: {
+    fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
     color: colors.primary,
-    marginBottom: spacing.xs,
-  },
-  stockContainer: {
     marginTop: spacing.xs,
   },
-  stock: {
+  stockBadge: {
+    marginTop: spacing.sm,
+  },
+  stockText: {
     fontSize: fontSize.xs,
     color: colors.textSecondary,
   },
-  lowStock: {
-    fontSize: fontSize.xs,
+  stockLowText: {
     color: colors.warning,
-    fontWeight: fontWeight.medium,
   },
-  outOfStock: {
+  stockOutText: {
     fontSize: fontSize.xs,
     color: colors.error,
     fontWeight: fontWeight.medium,
@@ -203,12 +213,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.xxl,
   },
-  emptyText: {
-    fontSize: fontSize.md,
+  emptyIcon: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.surfaceVariant,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  emptyTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
-  emptyHint: {
+  emptySubtitle: {
     fontSize: fontSize.sm,
     color: colors.textDisabled,
   },

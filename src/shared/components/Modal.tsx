@@ -8,8 +8,16 @@ import {
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../constants';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../constants';
 
 interface ModalProps {
   visible: boolean;
@@ -40,8 +48,9 @@ export const Modal: React.FC<ModalProps> = ({
           <TouchableWithoutFeedback>
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              style={styles.keyboardView}
             >
-              <View style={styles.content}>
+              <View style={styles.container}>
                 {(title || showCloseButton) && (
                   <View style={styles.header}>
                     {title && <Text style={styles.title}>{title}</Text>}
@@ -49,13 +58,25 @@ export const Modal: React.FC<ModalProps> = ({
                       <TouchableOpacity
                         style={styles.closeButton}
                         onPress={onClose}
+                        activeOpacity={0.7}
                       >
-                        <Text style={styles.closeButtonText}>✕</Text>
+                        <Icon
+                          name="close"
+                          size={20}
+                          color={colors.textSecondary}
+                        />
                       </TouchableOpacity>
                     )}
                   </View>
                 )}
-                <View style={styles.body}>{children}</View>
+                <ScrollView
+                  style={styles.scrollView}
+                  contentContainerStyle={styles.body}
+                  showsVerticalScrollIndicator={false}
+                  bounces={false}
+                >
+                  {children}
+                </ScrollView>
               </View>
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>
@@ -71,17 +92,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: spacing.md,
+    padding: spacing.lg,
   },
-
-  content: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.xl,
+  keyboardView: {
     width: '100%',
     maxWidth: 400,
-    maxHeight: '90%',
+    maxHeight: '85%',
   },
-
+  container: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.xl,
+    overflow: 'hidden',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -92,29 +114,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-
   title: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold,
     color: colors.textPrimary,
     flex: 1,
   },
-
   closeButton: {
     width: 32,
     height: 32,
-    borderRadius: borderRadius.full,
+    borderRadius: 16,
     backgroundColor: colors.surfaceVariant,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.sm,
   },
-
-  closeButtonText: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
+  scrollView: {
+    flexGrow: 0,
   },
-
   body: {
     padding: spacing.lg,
   },

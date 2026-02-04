@@ -8,8 +8,15 @@ import {
   Alert,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { PaymentMethod, Currency } from '../../../types';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
 import { formatCurrency } from '../../../shared/utils';
 import { Modal, Button } from '../../../shared/components';
 
@@ -43,7 +50,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (!canComplete) {
       Alert.alert(
         t('common.error'),
-        t('payment.amountReceived') + ' ' + t('validation.required')
+        t('payment.amountReceived') + ' ' + t('validation.required'),
       );
       return;
     }
@@ -51,7 +58,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setIsProcessing(true);
     try {
       await onCompleteSale(paymentMethod);
-      // Reset state
       setAmountReceived('');
       setPaymentMethod('cash');
     } catch (error) {
@@ -72,11 +78,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     Math.ceil(total / 1000) * 1000,
     Math.ceil(total / 5000) * 5000,
     Math.ceil(total / 10000) * 10000,
-  ].filter((amount, index, arr) => arr.indexOf(amount) === index && amount >= total);
+  ].filter(
+    (amount, index, arr) => arr.indexOf(amount) === index && amount >= total,
+  );
 
   return (
     <Modal visible={visible} onClose={handleClose} title={t('payment.title')}>
       <View style={styles.content}>
+        {/* Total */}
         <View style={styles.totalSection}>
           <Text style={styles.totalLabel}>{t('pos.total')}</Text>
           <Text style={styles.totalValue}>
@@ -84,7 +93,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </Text>
         </View>
 
-        <View style={styles.methodSection}>
+        {/* Payment Method */}
+        <View style={styles.section}>
           <Text style={styles.sectionLabel}>{t('payment.method')}</Text>
           <View style={styles.methodButtons}>
             <TouchableOpacity
@@ -93,8 +103,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 paymentMethod === 'cash' && styles.methodButtonActive,
               ]}
               onPress={() => setPaymentMethod('cash')}
+              activeOpacity={0.7}
             >
-              <Text style={styles.methodIcon}>💵</Text>
+              <Icon
+                name="cash"
+                size={24}
+                color={
+                  paymentMethod === 'cash'
+                    ? colors.primary
+                    : colors.textSecondary
+                }
+              />
               <Text
                 style={[
                   styles.methodText,
@@ -112,8 +131,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   paymentMethod === 'card' && styles.methodButtonActive,
                 ]}
                 onPress={() => setPaymentMethod('card')}
+                activeOpacity={0.7}
               >
-                <Text style={styles.methodIcon}>💳</Text>
+                <Icon
+                  name="credit-card-outline"
+                  size={24}
+                  color={
+                    paymentMethod === 'card'
+                      ? colors.primary
+                      : colors.textSecondary
+                  }
+                />
                 <Text
                   style={[
                     styles.methodText,
@@ -127,10 +155,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </View>
         </View>
 
+        {/* Cash Payment Options */}
         {paymentMethod === 'cash' && (
           <>
-            <View style={styles.amountSection}>
-              <Text style={styles.sectionLabel}>{t('payment.amountReceived')}</Text>
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>
+                {t('payment.amountReceived')}
+              </Text>
               <TextInput
                 style={styles.amountInput}
                 value={amountReceived}
@@ -141,27 +172,42 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               />
             </View>
 
-            <View style={styles.quickAmounts}>
-              {quickAmounts.slice(0, 4).map((amount) => (
-                <TouchableOpacity
-                  key={amount}
-                  style={styles.quickAmountButton}
-                  onPress={() => setAmountReceived(amount.toString())}
-                >
-                  <Text style={styles.quickAmountText}>
-                    {formatCurrency(amount, currency)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            {quickAmounts.length > 0 && (
+              <View style={styles.quickAmounts}>
+                {quickAmounts.slice(0, 4).map(amount => (
+                  <TouchableOpacity
+                    key={amount}
+                    style={styles.quickAmountButton}
+                    onPress={() => setAmountReceived(amount.toString())}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.quickAmountText}>
+                      {formatCurrency(amount, currency)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
 
             {receivedAmount > 0 && (
-              <View style={styles.changeSection}>
-                <Text style={styles.changeLabel}>{t('payment.change')}</Text>
+              <View
+                style={[
+                  styles.changeSection,
+                  change < 0 && styles.changeSectionNegative,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.changeLabel,
+                    change < 0 && styles.changeLabelNegative,
+                  ]}
+                >
+                  {t('payment.change')}
+                </Text>
                 <Text
                   style={[
                     styles.changeValue,
-                    change < 0 && styles.changeNegative,
+                    change < 0 && styles.changeValueNegative,
                   ]}
                 >
                   {change >= 0
@@ -173,6 +219,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </>
         )}
 
+        {/* Actions */}
         <View style={styles.actions}>
           <Button
             title={t('common.cancel')}
@@ -195,13 +242,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
 const styles = StyleSheet.create({
   content: {
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   totalSection: {
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.lg,
     backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
   },
   totalLabel: {
     fontSize: fontSize.sm,
@@ -209,16 +256,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   totalValue: {
-    fontSize: fontSize.xxxl,
+    fontSize: 32,
     fontWeight: fontWeight.bold,
     color: colors.primary,
   },
-  methodSection: {},
+  section: {
+    gap: spacing.sm,
+  },
   sectionLabel: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
     color: colors.textSecondary,
-    marginBottom: spacing.sm,
   },
   methodButtons: {
     flexDirection: 'row',
@@ -229,19 +277,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.md,
+    paddingVertical: spacing.md,
     backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: colors.surfaceVariant,
     gap: spacing.sm,
   },
   methodButtonActive: {
     borderColor: colors.primary,
     backgroundColor: colors.surface,
-  },
-  methodIcon: {
-    fontSize: fontSize.xl,
   },
   methodText: {
     fontSize: fontSize.md,
@@ -251,12 +296,12 @@ const styles = StyleSheet.create({
   methodTextActive: {
     color: colors.primary,
   },
-  amountSection: {},
   amountInput: {
     backgroundColor: colors.surfaceVariant,
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    fontSize: fontSize.xl,
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    fontSize: 24,
     fontWeight: fontWeight.bold,
     color: colors.textPrimary,
     textAlign: 'center',
@@ -264,7 +309,7 @@ const styles = StyleSheet.create({
   quickAmounts: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   quickAmountButton: {
     paddingVertical: spacing.sm,
@@ -282,20 +327,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: spacing.md,
-    backgroundColor: colors.successLight,
-    borderRadius: borderRadius.md,
+    backgroundColor: '#E8F5E9',
+    borderRadius: borderRadius.lg,
+  },
+  changeSectionNegative: {
+    backgroundColor: '#FFEBEE',
   },
   changeLabel: {
     fontSize: fontSize.md,
     fontWeight: fontWeight.medium,
-    color: colors.successDark,
+    color: colors.success,
+  },
+  changeLabelNegative: {
+    color: colors.error,
   },
   changeValue: {
     fontSize: fontSize.xl,
     fontWeight: fontWeight.bold,
-    color: colors.successDark,
+    color: colors.success,
   },
-  changeNegative: {
+  changeValueNegative: {
     color: colors.error,
   },
   actions: {

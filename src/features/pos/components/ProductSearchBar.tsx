@@ -1,12 +1,7 @@
 import React from 'react';
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { View, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors, spacing, borderRadius, fontSize } from '../../../constants';
 
 interface ProductSearchBarProps {
@@ -27,7 +22,7 @@ export const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.inputContainer}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <Icon name="magnify" size={20} color={colors.textSecondary} />
         <TextInput
           style={styles.input}
           placeholder={t('pos.searchProducts')}
@@ -42,14 +37,20 @@ export const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
           <TouchableOpacity
             style={styles.clearButton}
             onPress={() => onChangeText('')}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={styles.clearButtonText}>✕</Text>
+            <Icon name="close-circle" size={18} color={colors.textDisabled} />
           </TouchableOpacity>
         )}
       </View>
       {showScanButton && onScanPress && (
-        <TouchableOpacity style={styles.scanButton} onPress={onScanPress}>
-          <Text style={styles.scanIcon}>📷</Text>
+        <TouchableOpacity
+          style={styles.scanButton}
+          onPress={onScanPress}
+          activeOpacity={0.7}
+        >
+          <Icon name="barcode-scan" size={22} color={colors.textInverse} />
         </TouchableOpacity>
       )}
     </View>
@@ -67,15 +68,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: spacing.sm,
-    height: 44,
-  },
-  searchIcon: {
-    fontSize: fontSize.md,
-    marginRight: spacing.xs,
+    paddingHorizontal: spacing.md,
+    height: 46,
+    gap: spacing.sm,
   },
   input: {
     flex: 1,
@@ -86,19 +84,12 @@ const styles = StyleSheet.create({
   clearButton: {
     padding: spacing.xs,
   },
-  clearButtonText: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-  },
   scanButton: {
-    width: 44,
-    height: 44,
+    width: 46,
+    height: 46,
     backgroundColor: colors.primary,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  scanIcon: {
-    fontSize: fontSize.lg,
   },
 });

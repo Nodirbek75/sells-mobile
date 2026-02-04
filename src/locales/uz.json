@@ -59,7 +59,8 @@
     "total": "Umumiy",
     "checkout": "To'lash",
     "clearCart": "Savatni tozalash",
-    "quantity": "Soni"
+    "quantity": "Soni",
+    "addToCart": "Savatga qo'shish"
   },
   "payment": {
     "title": "To'lov",
