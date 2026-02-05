@@ -1,13 +1,38 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Card } from '../../../shared/components';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
-import { useSalesStore, useSettingsStore, selectSalesByDateRange, calculateTotalRevenue } from '../../../store';
-import { formatCurrency, formatDateTime, formatDate } from '../../../shared/utils';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
+import {
+  useSalesStore,
+  useSettingsStore,
+  selectSalesByDateRange,
+  calculateTotalRevenue,
+  useAuthStore,
+} from '../../../store';
+import {
+  formatCurrency,
+  formatDateTime,
+  formatDate,
+} from '../../../shared/utils';
 import { Sale, PaymentMethod } from '../../../types';
 
 type DateFilter = 'today' | 'week' | 'month' | 'all';
@@ -16,11 +41,16 @@ type PaymentFilter = 'all' | 'cash' | 'card';
 export const SalesHistoryScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const { user } = useAuthStore();
   const { sales } = useSalesStore();
-  const { store } = useSettingsStore();
+  const { store, ownerViewMode } = useSettingsStore();
+  const { top } = useSafeAreaInsets();
 
   const [dateFilter, setDateFilter] = useState<DateFilter>('today');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('all');
+
+  const isOwner = user?.role === 'owner';
+  const isCashierMode = ownerViewMode === 'cashier';
 
   const getDateRange = (filter: DateFilter): { start: Date; end: Date } => {
     const now = new Date();
@@ -56,7 +86,7 @@ export const SalesHistoryScreen: React.FC = () => {
 
     // Apply payment filter
     if (paymentFilter !== 'all') {
-      filtered = filtered.filter((s) => s.paymentMethod === paymentFilter);
+      filtered = filtered.filter(s => s.paymentMethod === paymentFilter);
     }
 
     return filtered;
@@ -64,9 +94,9 @@ export const SalesHistoryScreen: React.FC = () => {
 
   const stats = useMemo(() => {
     const totalRevenue = calculateTotalRevenue(filteredSales);
-    const cashSales = filteredSales.filter((s) => s.paymentMethod === 'cash');
-    const cardSales = filteredSales.filter((s) => s.paymentMethod === 'card');
-    const pendingSales = filteredSales.filter((s) => s.status === 'pending_sync');
+    const cashSales = filteredSales.filter(s => s.paymentMethod === 'cash');
+    const cardSales = filteredSales.filter(s => s.paymentMethod === 'card');
+    const pendingSales = filteredSales.filter(s => s.status === 'pending_sync');
 
     return {
       totalRevenue,
@@ -107,7 +137,9 @@ export const SalesHistoryScreen: React.FC = () => {
           <Icon
             name={item.paymentMethod === 'cash' ? 'cash' : 'credit-card'}
             size={20}
-            color={item.paymentMethod === 'cash' ? colors.success : colors.primary}
+            color={
+              item.paymentMethod === 'cash' ? colors.success : colors.primary
+            }
           />
           <Text style={styles.paymentMethod}>
             {t(`payment.${item.paymentMethod}`)}
@@ -115,9 +147,7 @@ export const SalesHistoryScreen: React.FC = () => {
         </View>
       </View>
       <View style={styles.saleFooter}>
-        <Text style={styles.saleDate}>
-          {formatDateTime(item.createdAt)}
-        </Text>
+        <Text style={styles.saleDate}>{formatDateTime(item.createdAt)}</Text>
         <Text style={styles.cashierName}>{item.cashierName}</Text>
       </View>
     </Card>
@@ -128,27 +158,39 @@ export const SalesHistoryScreen: React.FC = () => {
     label,
   }) => (
     <TouchableOpacity
-      style={[styles.filterButton, dateFilter === filter && styles.filterButtonActive]}
+      style={[
+        styles.filterButton,
+        dateFilter === filter && styles.filterButtonActive,
+      ]}
       onPress={() => setDateFilter(filter)}
     >
       <Text
-        style={[styles.filterButtonText, dateFilter === filter && styles.filterButtonTextActive]}
+        style={[
+          styles.filterButtonText,
+          dateFilter === filter && styles.filterButtonTextActive,
+        ]}
       >
         {label}
       </Text>
     </TouchableOpacity>
   );
 
-  const PaymentFilterButton: React.FC<{ filter: PaymentFilter; label: string }> = ({
-    filter,
-    label,
-  }) => (
+  const PaymentFilterButton: React.FC<{
+    filter: PaymentFilter;
+    label: string;
+  }> = ({ filter, label }) => (
     <TouchableOpacity
-      style={[styles.paymentFilterButton, paymentFilter === filter && styles.paymentFilterButtonActive]}
+      style={[
+        styles.paymentFilterButton,
+        paymentFilter === filter && styles.paymentFilterButtonActive,
+      ]}
       onPress={() => setPaymentFilter(filter)}
     >
       <Text
-        style={[styles.paymentFilterText, paymentFilter === filter && styles.paymentFilterTextActive]}
+        style={[
+          styles.paymentFilterText,
+          paymentFilter === filter && styles.paymentFilterTextActive,
+        ]}
       >
         {label}
       </Text>
@@ -156,10 +198,12 @@ export const SalesHistoryScreen: React.FC = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('sales.history')}</Text>
-      </View>
+    <View style={styles.container}>
+      {isOwner && !isCashierMode && (
+        <View style={[styles.header, { paddingTop: top }]}>
+          <Text style={styles.title}>{t('sales.history')}</Text>
+        </View>
+      )}
 
       <View style={styles.filtersContainer}>
         <View style={styles.dateFilters}>
@@ -217,12 +261,12 @@ export const SalesHistoryScreen: React.FC = () => {
       ) : (
         <FlatList
           data={filteredSales}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           renderItem={renderSale}
           contentContainerStyle={styles.list}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -245,7 +289,7 @@ const styles = StyleSheet.create({
   filtersContainer: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     gap: spacing.sm,

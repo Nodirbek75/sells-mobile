@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -8,7 +8,7 @@ import {
   SalesStackParamList,
   SettingsStackParamList,
 } from './types';
-import { colors, spacing } from '../../constants';
+import { colors, spacing, fontSize, fontWeight } from '../../constants';
 
 // Screens
 import { POSScreen } from '../../features/pos/screens/POSScreen';
@@ -25,6 +25,12 @@ const Stack = createNativeStackNavigator<CashierStackParamList>();
 const SalesStack = createNativeStackNavigator<SalesStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 
+const BackButton: React.FC<{ onPress: () => void }> = ({ onPress }) => (
+  <TouchableOpacity style={styles.headerButton} onPress={onPress}>
+    <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+  </TouchableOpacity>
+);
+
 const SalesNavigator: React.FC = () => {
   const { t } = useTranslation();
 
@@ -33,7 +39,12 @@ const SalesNavigator: React.FC = () => {
       <SalesStack.Screen
         name="SalesHistory"
         component={SalesHistoryScreen}
-        options={{ headerShown: false }}
+        options={({ navigation }) => ({
+          title: t('sales.title'),
+          headerLeft: () => (
+            <BackButton onPress={() => navigation.getParent()?.goBack()} />
+          ),
+        })}
       />
       <SalesStack.Screen
         name="SaleDetail"
@@ -54,14 +65,31 @@ const SettingsNavigator: React.FC = () => {
       <SettingsStack.Screen
         name="SettingsMain"
         component={SettingsScreen}
-        options={{ headerShown: false }}
+        options={({ navigation }) => ({
+          title: t('settings.title'),
+          headerLeft: () => (
+            <BackButton onPress={() => navigation.getParent()?.goBack()} />
+          ),
+        })}
       />
       {isOwner && (
         <>
           <SettingsStack.Screen
             name="CashierList"
             component={CashierManagementScreen}
-            options={{ headerShown: false }}
+            options={({ navigation }) => ({
+              title: t('team.title'),
+              headerRight: () => (
+                <TouchableOpacity
+                  style={styles.addButton}
+                  onPress={() => navigation.navigate('AddCashier')}
+                >
+                  <Text style={styles.addButtonText}>
+                    + {t('team.addCashier')}
+                  </Text>
+                </TouchableOpacity>
+              ),
+            })}
           />
           <SettingsStack.Screen
             name="AddCashier"
@@ -126,5 +154,16 @@ export const CashierNavigator: React.FC = () => {
 const styles = StyleSheet.create({
   headerButton: {
     padding: spacing.xs,
+  },
+  addButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: 8,
+  },
+  addButtonText: {
+    color: colors.textInverse,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
   },
 });

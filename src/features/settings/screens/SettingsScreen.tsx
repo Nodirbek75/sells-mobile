@@ -1,26 +1,52 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  Switch,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Card, Button } from '../../../shared/components';
-import { colors, spacing, fontSize, fontWeight, borderRadius } from '../../../constants';
-import { useAuthStore, useSettingsStore, useProductStore } from '../../../store';
+import { colors, spacing, fontSize, fontWeight } from '../../../constants';
+import {
+  useAuthStore,
+  useSettingsStore,
+  useProductStore,
+} from '../../../store';
 import { languages, Language } from '../../../locales';
 import i18n from '../../../locales';
 import { config } from '../../../constants';
 import { signOut, seedSampleProducts } from '../../../services/firebase';
 import { SettingsStackParamList } from '../../../app/navigation/types';
 
-type NavigationProp = NativeStackNavigationProp<SettingsStackParamList, 'SettingsMain'>;
+type NavigationProp = NativeStackNavigationProp<
+  SettingsStackParamList,
+  'SettingsMain'
+>;
 
 export const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuthStore();
-  const { store, language, setLanguage, isOnline, ownerViewMode, setOwnerViewMode } = useSettingsStore();
+  const { top } = useSafeAreaInsets();
+  const {
+    store,
+    language,
+    setLanguage,
+    isOnline,
+    ownerViewMode,
+    setOwnerViewMode,
+  } = useSettingsStore();
   const { products } = useProductStore();
   const [isSeeding, setIsSeeding] = useState(false);
   const isOwner = user?.role === 'owner';
@@ -49,7 +75,7 @@ export const SettingsScreen: React.FC = () => {
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Add', onPress: () => doSeed() },
-        ]
+        ],
       );
       return;
     }
@@ -75,16 +101,22 @@ export const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('settings.title')}</Text>
-        <View style={[styles.statusBadge, isOnline ? styles.online : styles.offline]}>
-          <Text style={styles.statusText}>
-            {isOnline ? t('common.online') : t('common.offline')}
-          </Text>
+    <View style={styles.container}>
+      {isOwner && !isCashierMode && (
+        <View style={[styles.header, { paddingTop: top }]}>
+          <Text style={styles.title}>{t('settings.title')}</Text>
+          <View
+            style={[
+              styles.statusBadge,
+              isOnline ? styles.online : styles.offline,
+            ]}
+          >
+            <Text style={styles.statusText}>
+              {isOnline ? t('common.online') : t('common.offline')}
+            </Text>
+          </View>
         </View>
-      </View>
-
+      )}
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.sectionTitle}>{t('settings.storeInfo')}</Text>
         <Card style={styles.card}>
@@ -141,34 +173,58 @@ export const SettingsScreen: React.FC = () => {
                   />
                   <View style={styles.modeSwitchText}>
                     <Text style={styles.modeSwitchTitle}>
-                      {isCashierMode ? t('settings.cashierMode') : t('settings.ownerMode')}
+                      {isCashierMode
+                        ? t('settings.cashierMode')
+                        : t('settings.ownerMode')}
                     </Text>
                     <Text style={styles.modeSwitchSubtitle}>
-                      {isCashierMode ? t('settings.cashierModeHint') : t('settings.ownerModeHint')}
+                      {isCashierMode
+                        ? t('settings.cashierModeHint')
+                        : t('settings.ownerModeHint')}
                     </Text>
                   </View>
                 </View>
                 <Switch
                   value={isCashierMode}
-                  onValueChange={(value) => setOwnerViewMode(value ? 'cashier' : 'owner')}
-                  trackColor={{ false: colors.border, true: colors.primaryLight }}
+                  onValueChange={value =>
+                    setOwnerViewMode(value ? 'cashier' : 'owner')
+                  }
+                  trackColor={{
+                    false: colors.border,
+                    true: colors.primaryLight,
+                  }}
                   thumbColor={isCashierMode ? colors.primary : colors.surface}
                 />
               </View>
             </Card>
 
             <Text style={styles.sectionTitle}>{t('team.title')}</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('CashierList')}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('CashierList')}
+            >
               <Card style={styles.card}>
                 <View style={styles.menuRow}>
                   <View style={styles.menuRowLeft}>
-                    <Icon name="account-group" size={24} color={colors.textSecondary} style={styles.menuIcon} />
+                    <Icon
+                      name="account-group"
+                      size={24}
+                      color={colors.textSecondary}
+                      style={styles.menuIcon}
+                    />
                     <View>
-                      <Text style={styles.menuTitle}>{t('team.manageCashiers')}</Text>
-                      <Text style={styles.menuSubtitle}>{t('team.manageCashiersHint')}</Text>
+                      <Text style={styles.menuTitle}>
+                        {t('team.manageCashiers')}
+                      </Text>
+                      <Text style={styles.menuSubtitle}>
+                        {t('team.manageCashiersHint')}
+                      </Text>
                     </View>
                   </View>
-                  <Icon name="chevron-right" size={24} color={colors.textSecondary} />
+                  <Icon
+                    name="chevron-right"
+                    size={24}
+                    color={colors.textSecondary}
+                  />
                 </View>
               </Card>
             </TouchableOpacity>
@@ -225,7 +281,7 @@ export const SettingsScreen: React.FC = () => {
           style={styles.logoutButton}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -264,7 +320,7 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
   },
   content: {
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
   },
   sectionTitle: {
     fontSize: fontSize.sm,

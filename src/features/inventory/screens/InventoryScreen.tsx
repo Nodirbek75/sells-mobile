@@ -1,10 +1,26 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card } from '../../../shared/components';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../../../constants';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+} from '../../../constants';
 import { useProductStore, useSettingsStore } from '../../../store';
 import { formatCurrency } from '../../../shared/utils';
 import { Product } from '../../../types';
@@ -17,13 +33,17 @@ export const InventoryScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { products } = useProductStore();
   const { store } = useSettingsStore();
+  const { top } = useSafeAreaInsets();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
 
   const lowStockProducts = useMemo(
-    () => products.filter((p) => p.isActive && p.stockQuantity <= p.lowStockThreshold),
-    [products]
+    () =>
+      products.filter(
+        p => p.isActive && p.stockQuantity <= p.lowStockThreshold,
+      ),
+    [products],
   );
 
   const filteredProducts = useMemo(() => {
@@ -33,24 +53,27 @@ export const InventoryScreen: React.FC = () => {
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
-        (p) =>
+        p =>
           p.name.toLowerCase().includes(query) ||
-          p.barcode?.toLowerCase().includes(query)
+          p.barcode?.toLowerCase().includes(query),
       );
     }
 
     // Apply filter
     switch (filter) {
       case 'active':
-        filtered = filtered.filter((p) => p.isActive);
+        filtered = filtered.filter(p => p.isActive);
         break;
       case 'lowStock':
         filtered = filtered.filter(
-          (p) => p.isActive && p.stockQuantity <= p.lowStockThreshold && p.stockQuantity > 0
+          p =>
+            p.isActive &&
+            p.stockQuantity <= p.lowStockThreshold &&
+            p.stockQuantity > 0,
         );
         break;
       case 'outOfStock':
-        filtered = filtered.filter((p) => p.stockQuantity <= 0);
+        filtered = filtered.filter(p => p.stockQuantity <= 0);
         break;
     }
 
@@ -59,31 +82,40 @@ export const InventoryScreen: React.FC = () => {
 
   const renderProduct = ({ item }: { item: Product }) => {
     const isOutOfStock = item.stockQuantity <= 0;
-    const isLowStock = item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
+    const isLowStock =
+      item.stockQuantity > 0 && item.stockQuantity <= item.lowStockThreshold;
 
     return (
       <Card
         style={styles.productCard}
-        onPress={() => navigation.navigate('ProductForm', { productId: item.id })}
+        onPress={() =>
+          navigation.navigate('ProductForm', { productId: item.id })
+        }
       >
         <View style={styles.productMain}>
           <View style={styles.productInfo}>
             <View style={styles.nameRow}>
-              <Text style={[styles.productName, !item.isActive && styles.inactiveText]} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.productName,
+                  !item.isActive && styles.inactiveText,
+                ]}
+                numberOfLines={1}
+              >
                 {item.name}
               </Text>
               {!item.isActive && (
                 <View style={styles.inactiveBadge}>
-                  <Text style={styles.inactiveBadgeText}>{t('inventory.inactive')}</Text>
+                  <Text style={styles.inactiveBadgeText}>
+                    {t('inventory.inactive')}
+                  </Text>
                 </View>
               )}
             </View>
             <Text style={styles.productPrice}>
               {formatCurrency(item.price, store?.currency || 'UZS')}
             </Text>
-            {item.barcode && (
-              <Text style={styles.barcode}>{item.barcode}</Text>
-            )}
+            {item.barcode && <Text style={styles.barcode}>{item.barcode}</Text>}
           </View>
           <View style={styles.stockInfo}>
             <Text
@@ -100,24 +132,36 @@ export const InventoryScreen: React.FC = () => {
         </View>
         <TouchableOpacity
           style={styles.adjustButton}
-          onPress={() => navigation.navigate('StockAdjustment', { productId: item.id })}
+          onPress={() =>
+            navigation.navigate('StockAdjustment', { productId: item.id })
+          }
         >
-          <Text style={styles.adjustButtonText}>{t('inventory.adjustStock')}</Text>
+          <Text style={styles.adjustButtonText}>
+            {t('inventory.adjustStock')}
+          </Text>
         </TouchableOpacity>
       </Card>
     );
   };
 
-  const FilterButton: React.FC<{ type: FilterType; label: string; count?: number }> = ({
-    type,
-    label,
-    count,
-  }) => (
+  const FilterButton: React.FC<{
+    type: FilterType;
+    label: string;
+    count?: number;
+  }> = ({ type, label, count }) => (
     <TouchableOpacity
-      style={[styles.filterButton, filter === type && styles.filterButtonActive]}
+      style={[
+        styles.filterButton,
+        filter === type && styles.filterButtonActive,
+      ]}
       onPress={() => setFilter(type)}
     >
-      <Text style={[styles.filterButtonText, filter === type && styles.filterButtonTextActive]}>
+      <Text
+        style={[
+          styles.filterButtonText,
+          filter === type && styles.filterButtonTextActive,
+        ]}
+      >
         {label}
         {count !== undefined && count > 0 && ` (${count})`}
       </Text>
@@ -125,8 +169,8 @@ export const InventoryScreen: React.FC = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: top }]}>
         <Text style={styles.title}>{t('inventory.title')}</Text>
         <Button
           title={t('inventory.addProduct')}
@@ -154,17 +198,21 @@ export const InventoryScreen: React.FC = () => {
       </View>
 
       <View style={styles.filtersContainer}>
-        <FilterButton type="all" label={t('inventory.products')} count={products.length} />
+        <FilterButton
+          type="all"
+          label={t('inventory.products')}
+          count={products.length}
+        />
         <FilterButton type="active" label={t('inventory.active')} />
         <FilterButton
           type="lowStock"
           label={t('inventory.lowStock')}
-          count={lowStockProducts.filter((p) => p.stockQuantity > 0).length}
+          count={lowStockProducts.filter(p => p.stockQuantity > 0).length}
         />
         <FilterButton
           type="outOfStock"
           label={t('inventory.outOfStock')}
-          count={products.filter((p) => p.stockQuantity <= 0).length}
+          count={products.filter(p => p.stockQuantity <= 0).length}
         />
       </View>
 
@@ -179,7 +227,7 @@ export const InventoryScreen: React.FC = () => {
       ) : (
         <FlatList
           data={filteredProducts}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           renderItem={renderProduct}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
@@ -200,7 +248,7 @@ export const InventoryScreen: React.FC = () => {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
@@ -9,21 +9,23 @@ import { formatCurrency } from '../../../shared/utils';
 
 export const ReportsScreen: React.FC = () => {
   const { t } = useTranslation();
-  const { sales, getTodaySales, getTodayTotal, getTopProducts } = useSalesStore();
+  const { getTodaySales, getTodayTotal, getTopProducts } = useSalesStore();
   const { store } = useSettingsStore();
+  const { top } = useSafeAreaInsets();
 
   const todaySales = getTodaySales();
   const todayTotal = getTodayTotal();
-  const cashSales = todaySales.filter((s) => s.paymentMethod === 'cash');
-  const cardSales = todaySales.filter((s) => s.paymentMethod === 'card');
+  const cashSales = todaySales.filter(s => s.paymentMethod === 'cash');
+  const cardSales = todaySales.filter(s => s.paymentMethod === 'card');
   const cashTotal = cashSales.reduce((sum, s) => sum + s.total, 0);
   const cardTotal = cardSales.reduce((sum, s) => sum + s.total, 0);
-  const averageSale = todaySales.length > 0 ? todayTotal / todaySales.length : 0;
+  const averageSale =
+    todaySales.length > 0 ? todayTotal / todaySales.length : 0;
   const topProducts = getTopProducts(5);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: top }]}>
         <Text style={styles.title}>{t('reports.title')}</Text>
       </View>
 
@@ -56,8 +58,12 @@ export const ReportsScreen: React.FC = () => {
         <Card style={styles.breakdownCard}>
           <View style={styles.breakdownRow}>
             <View style={styles.breakdownInfo}>
-              <Text style={styles.breakdownLabel}>{t('reports.cashSales')}</Text>
-              <Text style={styles.breakdownCount}>{cashSales.length} sales</Text>
+              <Text style={styles.breakdownLabel}>
+                {t('reports.cashSales')}
+              </Text>
+              <Text style={styles.breakdownCount}>
+                {cashSales.length} sales
+              </Text>
             </View>
             <Text style={styles.breakdownValue}>
               {formatCurrency(cashTotal, store?.currency || 'UZS')}
@@ -68,8 +74,12 @@ export const ReportsScreen: React.FC = () => {
 
           <View style={styles.breakdownRow}>
             <View style={styles.breakdownInfo}>
-              <Text style={styles.breakdownLabel}>{t('reports.cardSales')}</Text>
-              <Text style={styles.breakdownCount}>{cardSales.length} sales</Text>
+              <Text style={styles.breakdownLabel}>
+                {t('reports.cardSales')}
+              </Text>
+              <Text style={styles.breakdownCount}>
+                {cardSales.length} sales
+              </Text>
             </View>
             <Text style={styles.breakdownValue}>
               {formatCurrency(cardTotal, store?.currency || 'UZS')}
@@ -81,9 +91,7 @@ export const ReportsScreen: React.FC = () => {
 
         <Card style={styles.topProductsCard}>
           {topProducts.length === 0 ? (
-            <Text style={styles.placeholder}>
-              {t('reports.noTopProducts')}
-            </Text>
+            <Text style={styles.placeholder}>{t('reports.noTopProducts')}</Text>
           ) : (
             topProducts.map((product, index) => (
               <View key={product.productId} style={styles.productRow}>
@@ -93,18 +101,22 @@ export const ReportsScreen: React.FC = () => {
                 <View style={styles.productInfo}>
                   <Text style={styles.productName}>{product.productName}</Text>
                   <Text style={styles.productStats}>
-                    {product.totalQuantity} {t('reports.units')} • {product.salesCount} {t('reports.sales')}
+                    {product.totalQuantity} {t('reports.units')} •{' '}
+                    {product.salesCount} {t('reports.sales')}
                   </Text>
                 </View>
                 <Text style={styles.productRevenue}>
-                  {formatCurrency(product.totalRevenue, store?.currency || 'UZS')}
+                  {formatCurrency(
+                    product.totalRevenue,
+                    store?.currency || 'UZS',
+                  )}
                 </Text>
               </View>
             ))
           )}
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -125,14 +137,15 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   content: {
-    padding: spacing.md,
+    flexGrow: 1,
+    paddingHorizontal: spacing.md,
   },
   sectionTitle: {
     fontSize: fontSize.md,
     fontWeight: fontWeight.semibold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   statsGrid: {
     flexDirection: 'row',
