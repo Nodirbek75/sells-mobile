@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -31,7 +31,7 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
   const device = useCameraDevice('back');
   const { hasPermission, requestPermission } = useCameraPermission();
   const [isScanning, setIsScanning] = useState(true);
-  const [scannedCode, setScannedCode] = useState<string | null>(null);
+  const isScanningRef = useRef(true);
 
   useEffect(() => {
     if (!hasPermission) {
@@ -41,20 +41,16 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
 
   const onCodeScanned = useCallback(
     (codes: Code[]) => {
-      if (!isScanning || codes.length === 0) return;
+      if (!isScanningRef.current || codes.length === 0) return;
 
       const code = codes[0];
-      if (code.value && code.value !== scannedCode) {
+      if (code.value) {
+        isScanningRef.current = false;
         setIsScanning(false);
-        setScannedCode(code.value);
-
-        // Small delay to prevent multiple scans
-        setTimeout(() => {
-          onScan(code.value!);
-        }, 100);
+        onScan(code.value);
       }
     },
-    [isScanning, scannedCode, onScan]
+    [onScan],
   );
 
   const codeScanner = useCodeScanner({
@@ -161,8 +157,8 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
         <TouchableOpacity
           style={styles.rescanButton}
           onPress={() => {
+            isScanningRef.current = true;
             setIsScanning(true);
-            setScannedCode(null);
           }}
         >
           <Text style={styles.rescanButtonText}>{t('scanner.scanAgain')}</Text>
