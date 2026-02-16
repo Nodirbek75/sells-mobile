@@ -8,7 +8,6 @@ import {
   Alert,
   RefreshControl,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,7 +18,10 @@ import { getStoreCashiers, deleteCashier } from '../../../services/firebase';
 import { User } from '../../../types';
 import { SettingsStackParamList } from '../../../app/navigation/types';
 
-type NavigationProp = NativeStackNavigationProp<SettingsStackParamList, 'CashierList'>;
+type NavigationProp = NativeStackNavigationProp<
+  SettingsStackParamList,
+  'CashierList'
+>;
 
 export const CashierManagementScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -68,13 +70,13 @@ export const CashierManagementScreen: React.FC = () => {
           onPress: async () => {
             const result = await deleteCashier(cashier.id);
             if (result.success) {
-              setCashiers((prev) => prev.filter((c) => c.id !== cashier.id));
+              setCashiers(prev => prev.filter(c => c.id !== cashier.id));
             } else {
               Alert.alert(t('common.error'), result.error);
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -115,34 +117,27 @@ export const CashierManagementScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.container}>
         <View style={styles.loadingContainer}>
           <LoadingSpinner />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('team.title')}</Text>
-        <TouchableOpacity style={styles.addButton} onPress={handleAddCashier}>
-          <Text style={styles.addButtonText}>+ {t('team.addCashier')}</Text>
-        </TouchableOpacity>
-      </View>
-
+    <View style={styles.container}>
       <FlatList
         data={cashiers}
         renderItem={renderCashier}
-        keyExtractor={(item) => item.id}
+        keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
         ListEmptyComponent={renderEmptyState}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -150,31 +145,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  title: {
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.bold,
-    color: colors.textPrimary,
-  },
-  addButton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-  },
-  addButtonText: {
-    color: colors.textInverse,
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
   },
   loadingContainer: {
     flex: 1,
