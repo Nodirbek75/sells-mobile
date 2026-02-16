@@ -120,13 +120,13 @@ const SettingsNavigator: React.FC = () => {
         name="CashierList"
         component={CashierManagementScreen}
         options={({ navigation }) => ({
-          title: t('team.title'),
+          title: '',
           headerRight: () => (
             <TouchableOpacity
               style={styles.addButton}
               onPress={() => navigation.navigate('AddCashier')}
             >
-              <Text style={styles.addButtonText}>+ {t('team.addCashier')}</Text>
+              <Text style={styles.addButtonText}>{t('team.addCashier')}</Text>
             </TouchableOpacity>
           ),
         })}
