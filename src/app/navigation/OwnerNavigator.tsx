@@ -1,4 +1,5 @@
 import React from 'react';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,7 @@ import {
   SalesStackParamList,
   SettingsStackParamList,
 } from './types';
-import { colors } from '../../constants';
+import { colors, spacing, fontSize, fontWeight } from '../../constants';
 import { useSettingsStore } from '../../store';
 import { CashierNavigator } from './CashierNavigator';
 
@@ -35,7 +36,16 @@ const InventoryNavigator: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <InventoryStack.Navigator>
+    <InventoryStack.Navigator
+      screenOptions={({ navigation }) => ({
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? (
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+            </TouchableOpacity>
+          ) : null,
+      })}
+    >
       <InventoryStack.Screen
         name="InventoryList"
         component={InventoryScreen}
@@ -63,7 +73,16 @@ const SalesNavigator: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <SalesStack.Navigator>
+    <SalesStack.Navigator
+      screenOptions={({ navigation }) => ({
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? (
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+            </TouchableOpacity>
+          ) : null,
+      })}
+    >
       <SalesStack.Screen
         name="SalesHistory"
         component={SalesHistoryScreen}
@@ -82,7 +101,16 @@ const SettingsNavigator: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <SettingsStack.Navigator>
+    <SettingsStack.Navigator
+      screenOptions={({ navigation }) => ({
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? (
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+            </TouchableOpacity>
+          ) : null,
+      })}
+    >
       <SettingsStack.Screen
         name="SettingsMain"
         component={SettingsScreen}
@@ -91,7 +119,17 @@ const SettingsNavigator: React.FC = () => {
       <SettingsStack.Screen
         name="CashierList"
         component={CashierManagementScreen}
-        options={{ headerShown: false }}
+        options={({ navigation }) => ({
+          title: t('team.title'),
+          headerRight: () => (
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => navigation.navigate('AddCashier')}
+            >
+              <Text style={styles.addButtonText}>+ {t('team.addCashier')}</Text>
+            </TouchableOpacity>
+          ),
+        })}
       />
       <SettingsStack.Screen
         name="AddCashier"
@@ -171,3 +209,20 @@ export const OwnerNavigator: React.FC = () => {
   // Default: Owner mode with bottom tabs (Reports, Inventory, Sales, Settings)
   return <OwnerTabNavigator />;
 };
+
+const styles = StyleSheet.create({
+  backButton: {
+    padding: spacing.xs,
+  },
+  addButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+  },
+  addButtonText: {
+    color: colors.textInverse,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold,
+  },
+});
