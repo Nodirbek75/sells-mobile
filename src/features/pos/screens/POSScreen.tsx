@@ -58,10 +58,10 @@ export const POSScreen: React.FC = () => {
   const { items, discount, addItem, removeItem, updateQuantity, clearCart } =
     useCartStore();
   const { products } = useProductStore();
-  const { addSale, getTodaySales } = useSalesStore();
+  const { sales, addSale, getTodaySales } = useSalesStore();
 
   // Get today's sales summary
-  const todaySales = useMemo(() => getTodaySales(), [getTodaySales]);
+  const todaySales = useMemo(() => getTodaySales(), [sales, getTodaySales]);
   const todayRevenue = useMemo(() => {
     return todaySales.reduce((sum, sale) => sum + sale.total, 0);
   }, [todaySales]);
