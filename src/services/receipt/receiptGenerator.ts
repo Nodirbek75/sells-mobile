@@ -1,3 +1,4 @@
+import { Share } from 'react-native';
 import { Sale, Store, Currency } from '../../types';
 import { formatCurrency, formatDate } from '../../shared/utils';
 
@@ -244,10 +245,7 @@ export const generateReceiptHtml = (data: ReceiptData): string => {
 export const shareReceipt = async (data: ReceiptData): Promise<void> => {
   const receiptText = generateReceiptText(data);
 
-  // For now, we'll use a simple share implementation
-  // In Phase 5, this can be enhanced with react-native-share
   try {
-    const { Share } = await import('react-native');
     await Share.share({
       message: receiptText,
       title: `Receipt - ${data.store.name}`,

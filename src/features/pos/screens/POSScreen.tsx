@@ -261,7 +261,10 @@ export const POSScreen: React.FC = () => {
       Alert.alert(t('payment.saleComplete'), '', [
         {
           text: t('payment.shareReceipt'),
-          onPress: () => handleShareReceipt(sale),
+          onPress: () => {
+            // Delay to let Alert dismiss before presenting Share sheet on iOS
+            setTimeout(() => handleShareReceipt(sale), 500);
+          },
         },
         {
           text: t('payment.newSale'),
