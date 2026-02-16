@@ -132,8 +132,9 @@ export const getCurrentFirebaseUser = (): FirebaseAuthTypes.User | null => {
 
 // ==================== CASHIER MANAGEMENT ====================
 
-// Firebase Web API Key for REST API calls
-const FIREBASE_API_KEY = 'AIzaSyArC28j6ph0AV8JrtxfAx97PzVlV6OgI7o';
+import Config from 'react-native-config';
+
+const FIREBASE_API_KEY = Config.FIREBASE_API_KEY;
 
 export interface CashierData {
   email: string;
