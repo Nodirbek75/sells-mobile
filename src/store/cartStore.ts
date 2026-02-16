@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { CartItem, PaymentMethod } from '../types';
+import { useProductStore } from './productStore';
 
 interface CartState {
   items: CartItem[];
@@ -28,20 +29,26 @@ export const useCartStore = create<CartState & CartActions>()((set, get) => ({
 
   addItem: (item) =>
     set((state) => {
+      const product = useProductStore.getState().getProductById(item.productId);
+      const stockQuantity = product?.stockQuantity ?? 0;
       const existingItem = state.items.find((i) => i.productId === item.productId);
 
       if (existingItem) {
+        const newQuantity = Math.min(existingItem.quantity + item.quantity, stockQuantity);
+        if (newQuantity <= existingItem.quantity) return state;
         return {
           items: state.items.map((i) =>
             i.productId === item.productId
-              ? { ...i, quantity: i.quantity + item.quantity }
+              ? { ...i, quantity: newQuantity }
               : i
           ),
         };
       }
 
+      if (stockQuantity <= 0) return state;
+
       return {
-        items: [...state.items, { ...item, discount: 0 }],
+        items: [...state.items, { ...item, quantity: Math.min(item.quantity, stockQuantity), discount: 0 }],
       };
     }),
 
@@ -58,9 +65,13 @@ export const useCartStore = create<CartState & CartActions>()((set, get) => ({
         };
       }
 
+      const product = useProductStore.getState().getProductById(productId);
+      const stockQuantity = product?.stockQuantity ?? 0;
+      const clampedQuantity = Math.min(quantity, stockQuantity);
+
       return {
         items: state.items.map((i) =>
-          i.productId === productId ? { ...i, quantity } : i
+          i.productId === productId ? { ...i, quantity: clampedQuantity } : i
         ),
       };
     }),
