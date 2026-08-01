@@ -9,25 +9,25 @@ import {
   Switch,
   Alert,
 } from 'react-native';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Card } from '../../../shared/components';
 import { colors, spacing, fontSize, fontWeight } from '../../../constants';
-import { useAuthStore, useSettingsStore, getDefaultPermissions } from '../../../store';
+import { getDefaultPermissions } from '../../../store';
 import { validateRequired } from '../../../shared/utils';
 import { Currency, Store, User } from '../../../types';
 import { v4 as uuidv4 } from 'uuid';
-import { createStore, saveUserToFirestore } from '../../../services/firebase';
+import { createStore, saveUserToFirestore, signOut } from '../../../services/firebase';
 import { AuthStackScreenProps } from '../../../app/navigation/types';
 
 type RouteProps = AuthStackScreenProps<'StoreSetup'>['route'];
+type NavigationProp = AuthStackScreenProps<'StoreSetup'>['navigation'];
 
 export const StoreSetupScreen: React.FC = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProps>();
   const { userId, userEmail, userName } = route.params;
-  const { login, setStoreSetupComplete } = useAuthStore();
-  const { setStore } = useSettingsStore();
 
   const [storeName, setStoreName] = useState('');
   const [address, setAddress] = useState('');
@@ -64,7 +64,7 @@ export const StoreSetupScreen: React.FC = () => {
         createdAt: new Date(),
       };
 
-      // Create owner user
+      // Create owner user with approved: false (pending admin approval)
       const owner: User = {
         id: userId,
         email: userEmail,
@@ -73,16 +73,21 @@ export const StoreSetupScreen: React.FC = () => {
         storeId,
         permissions: getDefaultPermissions('owner'),
         createdAt: new Date(),
+        approved: false,
       };
 
       // Save to Firebase
       await createStore(newStore);
       await saveUserToFirestore(owner);
 
-      // Update local state
-      setStore(newStore);
-      login(owner);
-      setStoreSetupComplete(true);
+      // Sign out - owner can't use app until approved
+      await signOut();
+
+      // Navigate to pending approval screen
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'PendingApproval', params: { userId } }],
+      });
     } catch (error: any) {
       console.error('Store setup error:', error);
       Alert.alert(t('common.error'), error.message || 'Setup failed. Please try again.');
