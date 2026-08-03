@@ -10,7 +10,7 @@ import { InventoryStackScreenProps } from '../../../app/navigation/types';
 import { v4 as uuidv4 } from 'uuid';
 import { createProduct, updateProduct as updateFirebaseProduct, createCategory, subscribeToCategories } from '../../../services/firebase';
 import { BarcodeScanner } from '../../pos/components';
-import { Category } from '../../../types';
+import { Category, UnitType } from '../../../types';
 
 type RouteProps = InventoryStackScreenProps<'ProductForm'>['route'];
 
@@ -34,6 +34,7 @@ export const ProductFormScreen: React.FC = () => {
   const [lowStockThreshold, setLowStockThreshold] = useState(
     existingProduct?.lowStockThreshold?.toString() || '10'
   );
+  const [unitType, setUnitType] = useState<UnitType>(existingProduct?.unitType || 'piece');
   const [isActive, setIsActive] = useState(existingProduct?.isActive ?? true);
   const [categoryId, setCategoryId] = useState<string | undefined>(existingProduct?.categoryId);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -98,7 +99,7 @@ export const ProductFormScreen: React.FC = () => {
 
     if (!name.trim()) newErrors.name = t('validation.required');
     if (!price || parseFloat(price) <= 0) newErrors.price = t('validation.invalidPrice');
-    if (isNaN(parseInt(stock)) || parseInt(stock) < 0) {
+    if (isNaN(parseFloat(stock)) || parseFloat(stock) < 0) {
       newErrors.stock = t('validation.invalidQuantity');
     }
 
@@ -111,11 +112,13 @@ export const ProductFormScreen: React.FC = () => {
 
     try {
       const storeId = user?.storeId || '';
+      const stockValue = unitType === 'kg' ? parseFloat(stock) : parseInt(stock);
       const productData = {
         name: name.trim(),
         barcode: barcode.trim() || undefined,
         price: parseFloat(price),
-        stockQuantity: parseInt(stock),
+        unitType,
+        stockQuantity: stockValue,
         lowStockThreshold: parseInt(lowStockThreshold) || 10,
         isActive,
         categoryId: categoryId || undefined,
@@ -196,11 +199,34 @@ export const ProductFormScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
+      {/* Unit Type Selector */}
+      <View style={styles.inputContainer}>
+        <Text style={styles.inputLabel}>{t('inventory.unitType')}</Text>
+        <View style={styles.unitTypeRow}>
+          <TouchableOpacity
+            style={[styles.unitTypeButton, unitType === 'piece' && styles.unitTypeButtonActive]}
+            onPress={() => setUnitType('piece')}
+          >
+            <Text style={[styles.unitTypeText, unitType === 'piece' && styles.unitTypeTextActive]}>
+              {t('inventory.piece')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.unitTypeButton, unitType === 'kg' && styles.unitTypeButtonActive]}
+            onPress={() => setUnitType('kg')}
+          >
+            <Text style={[styles.unitTypeText, unitType === 'kg' && styles.unitTypeTextActive]}>
+              {t('inventory.kg')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <Input
-        label={t('inventory.stock')}
+        label={`${t('inventory.stock')}${unitType === 'kg' ? ' (kg)' : ''}`}
         value={stock}
         onChangeText={setStock}
-        keyboardType="numeric"
+        keyboardType={unitType === 'kg' ? 'decimal-pad' : 'numeric'}
         error={errors.stock}
         placeholder="0"
       />
@@ -407,6 +433,32 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.medium,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
+  },
+  unitTypeRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  unitTypeButton: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+  },
+  unitTypeButtonActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary + '15',
+  },
+  unitTypeText: {
+    fontSize: fontSize.md,
+    color: colors.textSecondary,
+    fontWeight: fontWeight.medium,
+  },
+  unitTypeTextActive: {
+    color: colors.primary,
+    fontWeight: fontWeight.semibold,
   },
   categorySelector: {
     flexDirection: 'row',

@@ -90,7 +90,7 @@ export const CashierManagementScreen: React.FC = () => {
         </View>
         <View style={styles.cashierDetails}>
           <Text style={styles.cashierName}>{item.name}</Text>
-          <Text style={styles.cashierEmail}>{item.email}</Text>
+          <Text style={styles.cashierEmail}>@{item.username || item.email}</Text>
         </View>
       </View>
       <TouchableOpacity

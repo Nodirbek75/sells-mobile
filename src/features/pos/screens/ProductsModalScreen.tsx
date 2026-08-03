@@ -87,6 +87,7 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({
         productName: product.name,
         quantity: 1,
         unitPrice: product.price,
+        unitType: product.unitType || 'piece',
       });
       onClose();
     },
@@ -101,6 +102,7 @@ export const ProductsModalScreen: React.FC<ProductsModalScreenProps> = ({
         productName: product.name,
         quantity: 1,
         unitPrice: product.price,
+        unitType: product.unitType || 'piece',
       });
     });
     setSelectedIds([]);

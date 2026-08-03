@@ -45,8 +45,9 @@ export const StockAdjustmentScreen: React.FC = () => {
     );
   }
 
-  const adjustmentValue = parseInt(adjustment) || 0;
-  const newStock = product.stockQuantity + adjustmentValue;
+  const isKg = product.unitType === 'kg';
+  const adjustmentValue = isKg ? (parseFloat(adjustment) || 0) : (parseInt(adjustment) || 0);
+  const newStock = Math.round((product.stockQuantity + adjustmentValue) * 100) / 100;
 
   const handleSave = async () => {
     if (adjustmentValue === 0 || !store || !user) return;
@@ -124,7 +125,7 @@ export const StockAdjustmentScreen: React.FC = () => {
           <View style={styles.stockInfo}>
             <View style={styles.stockItem}>
               <Text style={styles.stockLabel}>{t('inventory.currentStock')}</Text>
-              <Text style={styles.stockValue}>{product.stockQuantity}</Text>
+              <Text style={styles.stockValue}>{product.stockQuantity}{isKg ? ' kg' : ''}</Text>
             </View>
             <View style={styles.stockArrow}>
               <Text style={styles.arrowText}>→</Text>
@@ -138,18 +139,18 @@ export const StockAdjustmentScreen: React.FC = () => {
                   newStock < product.lowStockThreshold && newStock >= 0 && styles.lowStock,
                 ]}
               >
-                {newStock}
+                {newStock}{isKg ? ' kg' : ''}
               </Text>
             </View>
           </View>
         </Card>
 
         <Input
-          label={t('inventory.adjustment')}
+          label={`${t('inventory.adjustment')}${isKg ? ' (kg)' : ''}`}
           value={adjustment}
           onChangeText={setAdjustment}
-          keyboardType="numeric"
-          placeholder="Enter + or - value (e.g., 10 or -5)"
+          keyboardType={isKg ? 'decimal-pad' : 'numeric'}
+          placeholder={isKg ? 'e.g., 2.5 or -1.5' : 'e.g., 10 or -5'}
         />
 
         <Input
