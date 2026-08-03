@@ -33,7 +33,17 @@
     "loginError": "Invalid email or password",
     "registerError": "Registration failed",
     "welcomeBack": "Welcome back!",
-    "createStore": "Create your store"
+    "createStore": "Create your store",
+    "owner": "Owner",
+    "cashierLogin": "Cashier",
+    "username": "Username",
+    "pendingApproval": "Pending Approval",
+    "pendingApprovalMessage": "Your account is pending approval. You will be able to login once approved.",
+    "checkStatus": "Check Status",
+    "accountNotApproved": "Your account has not been approved yet",
+    "backToLogin": "Back to Login",
+    "emailPlaceholder": "email@example.com",
+    "usernamePlaceholder": "Enter your username"
   },
   "storeSetup": {
     "title": "Store Setup",
@@ -97,7 +107,12 @@
     "category": "Category",
     "selectCategory": "Select Category",
     "noCategory": "No Category",
-    "allCategories": "All"
+    "allCategories": "All",
+    "unitType": "Unit Type",
+    "piece": "Piece",
+    "kg": "Kilogram",
+    "perKg": "per kg",
+    "enterWeight": "Enter Weight (kg)"
   },
   "categories": {
     "title": "Categories",
@@ -194,11 +209,12 @@
     "permissionScanBarcode": "Scan product barcodes",
     "createCashier": "Create Cashier",
     "createFailed": "Failed to create cashier",
-    "emailExists": "This email is already registered",
     "weakPassword": "Password is too weak",
     "nameRequired": "Please enter cashier's name",
-    "emailRequired": "Please enter cashier's email",
-    "invalidEmail": "Please enter a valid email address",
+    "usernameRequired": "Please enter a username",
+    "usernameTaken": "This username is already taken",
+    "usernameInvalid": "Username can only contain letters, numbers and underscores (3-20 characters)",
+    "usernamePlaceholder": "Enter a username for the cashier",
     "passwordMinLength": "Password must be at least 6 characters",
     "passwordMismatch": "Passwords do not match"
   }

@@ -33,7 +33,17 @@
     "loginError": "Email yoki parol noto'g'ri",
     "registerError": "Ro'yxatdan o'tish muvaffaqiyatsiz",
     "welcomeBack": "Xush kelibsiz!",
-    "createStore": "Do'koningizni yarating"
+    "createStore": "Do'koningizni yarating",
+    "owner": "Egasi",
+    "cashierLogin": "Kassir",
+    "username": "Login",
+    "pendingApproval": "Tasdiqlash kutilmoqda",
+    "pendingApprovalMessage": "Hisobingiz tasdiqlashni kutmoqda. Tasdiqlangandan keyin kirishingiz mumkin.",
+    "checkStatus": "Statusni tekshirish",
+    "accountNotApproved": "Hisobingiz hali tasdiqlanmagan",
+    "backToLogin": "Kirishga qaytish",
+    "emailPlaceholder": "email@example.com",
+    "usernamePlaceholder": "Loginingizni kiriting"
   },
   "storeSetup": {
     "title": "Do'kon sozlamalari",
@@ -97,7 +107,12 @@
     "category": "Kategoriya",
     "selectCategory": "Kategoriyani tanlang",
     "noCategory": "Kategoriyasiz",
-    "allCategories": "Barchasi"
+    "allCategories": "Barchasi",
+    "unitType": "O'lchov birligi",
+    "piece": "Dona",
+    "kg": "Kilogramm",
+    "perKg": "kg uchun",
+    "enterWeight": "Og'irlikni kiriting (kg)"
   },
   "categories": {
     "title": "Kategoriyalar",
@@ -194,11 +209,12 @@
     "permissionScanBarcode": "Mahsulot shtrix kodlarini skanerlash",
     "createCashier": "Kassir yaratish",
     "createFailed": "Kassir yaratib bo'lmadi",
-    "emailExists": "Bu email allaqachon ro'yxatdan o'tgan",
     "weakPassword": "Parol juda oddiy",
     "nameRequired": "Iltimos, kassir ismini kiriting",
-    "emailRequired": "Iltimos, kassir emailini kiriting",
-    "invalidEmail": "Iltimos, to'g'ri email kiriting",
+    "usernameRequired": "Iltimos, login kiriting",
+    "usernameTaken": "Bu login allaqachon band",
+    "usernameInvalid": "Login faqat harflar, raqamlar va pastki chiziqdan iborat bo'lishi kerak (3-20 belgi)",
+    "usernamePlaceholder": "Kassir uchun login kiriting",
     "passwordMinLength": "Parol kamida 6 belgidan iborat bo'lishi kerak",
     "passwordMismatch": "Parollar mos kelmaydi"
   }

@@ -33,7 +33,17 @@
     "loginError": "Неверный email или пароль",
     "registerError": "Ошибка регистрации",
     "welcomeBack": "С возвращением!",
-    "createStore": "Создайте свой магазин"
+    "createStore": "Создайте свой магазин",
+    "owner": "Владелец",
+    "cashierLogin": "Кассир",
+    "username": "Логин",
+    "pendingApproval": "Ожидание одобрения",
+    "pendingApprovalMessage": "Ваш аккаунт ожидает одобрения. Вы сможете войти после одобрения.",
+    "checkStatus": "Проверить статус",
+    "accountNotApproved": "Ваш аккаунт ещё не одобрен",
+    "backToLogin": "Вернуться к входу",
+    "emailPlaceholder": "email@example.com",
+    "usernamePlaceholder": "Введите ваш логин"
   },
   "storeSetup": {
     "title": "Настройка магазина",
@@ -97,7 +107,12 @@
     "category": "Категория",
     "selectCategory": "Выбрать категорию",
     "noCategory": "Без категории",
-    "allCategories": "Все"
+    "allCategories": "Все",
+    "unitType": "Ед. измерения",
+    "piece": "Штука",
+    "kg": "Килограмм",
+    "perKg": "за кг",
+    "enterWeight": "Введите вес (кг)"
   },
   "categories": {
     "title": "Категории",
@@ -194,11 +209,12 @@
     "permissionScanBarcode": "Сканировать штрих-коды товаров",
     "createCashier": "Создать кассира",
     "createFailed": "Не удалось создать кассира",
-    "emailExists": "Этот email уже зарегистрирован",
     "weakPassword": "Пароль слишком простой",
     "nameRequired": "Пожалуйста, введите имя кассира",
-    "emailRequired": "Пожалуйста, введите email кассира",
-    "invalidEmail": "Пожалуйста, введите корректный email",
+    "usernameRequired": "Пожалуйста, введите логин",
+    "usernameTaken": "Этот логин уже занят",
+    "usernameInvalid": "Логин может содержать только буквы, цифры и подчёркивания (3-20 символов)",
+    "usernamePlaceholder": "Введите логин для кассира",
     "passwordMinLength": "Пароль должен быть не менее 6 символов",
     "passwordMismatch": "Пароли не совпадают"
   }
