@@ -89,6 +89,7 @@ export const Cart: React.FC<CartProps> = ({
                   onUpdateQuantity(item.productId, item.quantity - 1)
                 }
                 onRemove={() => onRemoveItem(item.productId)}
+                onSetQuantity={(qty) => onUpdateQuantity(item.productId, qty)}
               />
             ))}
           </ScrollView>

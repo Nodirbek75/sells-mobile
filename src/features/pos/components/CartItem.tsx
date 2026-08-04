@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
 import { CartItem as CartItemType, Currency } from '../../../types';
 import {
   colors,
@@ -17,6 +18,7 @@ interface CartItemProps {
   onIncrement: () => void;
   onDecrement: () => void;
   onRemove: () => void;
+  onSetQuantity: (quantity: number) => void;
 }
 
 export const CartItemComponent: React.FC<CartItemProps> = ({
@@ -25,8 +27,30 @@ export const CartItemComponent: React.FC<CartItemProps> = ({
   onIncrement,
   onDecrement,
   onRemove,
+  onSetQuantity,
 }) => {
+  const { t } = useTranslation();
   const itemTotal = item.unitPrice * item.quantity - item.discount;
+  const isKg = item.unitType === 'kg';
+  const [editing, setEditing] = useState(false);
+  const [editValue, setEditValue] = useState('');
+
+  const handleStartEdit = () => {
+    setEditValue(item.quantity.toString());
+    setEditing(true);
+  };
+
+  const handleEndEdit = () => {
+    setEditing(false);
+    const parsed = parseFloat(editValue);
+    if (!isNaN(parsed) && parsed > 0) {
+      onSetQuantity(parsed);
+    }
+  };
+
+  const quantityDisplay = isKg
+    ? `${item.quantity} kg`
+    : `${item.quantity}`;
 
   return (
     <View style={styles.card}>
@@ -47,27 +71,57 @@ export const CartItemComponent: React.FC<CartItemProps> = ({
       <View style={styles.footer}>
         <Text style={styles.unitPrice}>
           {formatCurrency(item.unitPrice, currency)}
+          {isKg ? ` / kg` : ''}
         </Text>
 
-        <View style={styles.quantityControls}>
-          <TouchableOpacity
-            style={styles.quantityButton}
-            onPress={onDecrement}
-            activeOpacity={0.7}
-          >
-            <Icon name="minus" size={16} color={colors.primary} />
-          </TouchableOpacity>
-          <View style={styles.quantityDisplay}>
-            <Text style={styles.quantity}>{item.quantity}</Text>
+        {isKg ? (
+          // KG: tappable quantity for manual weight input
+          editing ? (
+            <View style={styles.kgInputContainer}>
+              <TextInput
+                style={styles.kgInput}
+                value={editValue}
+                onChangeText={setEditValue}
+                keyboardType="decimal-pad"
+                autoFocus
+                onBlur={handleEndEdit}
+                onSubmitEditing={handleEndEdit}
+                selectTextOnFocus
+              />
+              <Text style={styles.kgLabel}>kg</Text>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.kgQuantityButton}
+              onPress={handleStartEdit}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.kgQuantityText}>{quantityDisplay}</Text>
+              <Icon name="pencil" size={12} color={colors.primary} />
+            </TouchableOpacity>
+          )
+        ) : (
+          // Piece: +/- buttons
+          <View style={styles.quantityControls}>
+            <TouchableOpacity
+              style={styles.quantityButton}
+              onPress={onDecrement}
+              activeOpacity={0.7}
+            >
+              <Icon name="minus" size={16} color={colors.primary} />
+            </TouchableOpacity>
+            <View style={styles.quantityDisplay}>
+              <Text style={styles.quantity}>{item.quantity}</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.quantityButton}
+              onPress={onIncrement}
+              activeOpacity={0.7}
+            >
+              <Icon name="plus" size={16} color={colors.primary} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={styles.quantityButton}
-            onPress={onIncrement}
-            activeOpacity={0.7}
-          >
-            <Icon name="plus" size={16} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
+        )}
 
         <Text style={styles.total}>{formatCurrency(itemTotal, currency)}</Text>
       </View>
@@ -140,6 +194,43 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: colors.textPrimary,
     textAlign: 'center',
+  },
+  // KG-specific styles
+  kgQuantityButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    gap: 4,
+  },
+  kgQuantityText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
+    color: colors.primary,
+  },
+  kgInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    paddingHorizontal: spacing.sm,
+  },
+  kgInput: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
+    minWidth: 50,
+    textAlign: 'center',
+    paddingVertical: spacing.xs,
+  },
+  kgLabel: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+    marginLeft: 2,
   },
   total: {
     fontSize: fontSize.md,
