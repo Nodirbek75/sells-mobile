@@ -13,6 +13,8 @@ export interface User {
   storeId: string;
   permissions: UserPermissions;
   createdAt: Date;
+  username?: string;
+  approved?: boolean;
 }
 
 export interface AuthState {
@@ -24,6 +26,11 @@ export interface AuthState {
 
 export interface LoginCredentials {
   email: string;
+  password: string;
+}
+
+export interface CashierLoginCredentials {
+  username: string;
   password: string;
 }
 

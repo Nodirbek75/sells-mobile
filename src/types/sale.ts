@@ -1,3 +1,5 @@
+import { UnitType } from './product';
+
 export type PaymentMethod = 'cash' | 'card';
 export type SaleStatus = 'completed' | 'pending_sync';
 
@@ -6,6 +8,7 @@ export interface SaleItem {
   productName: string;
   quantity: number;
   unitPrice: number;
+  unitType: UnitType;
   discount: number;
   total: number;
 }
@@ -31,5 +34,6 @@ export interface CartItem {
   productName: string;
   quantity: number;
   unitPrice: number;
+  unitType: UnitType;
   discount: number;
 }

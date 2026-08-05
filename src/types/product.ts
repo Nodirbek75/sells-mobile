@@ -16,6 +16,8 @@ export interface CategoryFormData {
   color?: string;
 }
 
+export type UnitType = 'piece' | 'kg';
+
 export interface Product {
   id: string;
   storeId: string;
@@ -23,6 +25,7 @@ export interface Product {
   barcode?: string;
   price: number;
   categoryId?: string;
+  unitType: UnitType;
   stockQuantity: number;
   lowStockThreshold: number;
   isActive: boolean;
@@ -35,6 +38,7 @@ export interface ProductFormData {
   barcode?: string;
   price: number;
   categoryId?: string;
+  unitType: UnitType;
   stockQuantity: number;
   lowStockThreshold: number;
   isActive: boolean;
