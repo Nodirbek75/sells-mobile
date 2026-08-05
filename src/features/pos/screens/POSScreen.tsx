@@ -162,6 +162,7 @@ export const POSScreen: React.FC = () => {
         productName: product.name,
         quantity: 1,
         unitPrice: product.price,
+        unitType: product.unitType || 'piece',
       });
       setSearchQuery('');
       setShowSearchInput(false);
@@ -318,6 +319,7 @@ export const POSScreen: React.FC = () => {
           productName: product.name,
           quantity: 1,
           unitPrice: product.price,
+          unitType: product.unitType || 'piece',
         });
       } else {
         Alert.alert(

@@ -16,30 +16,32 @@ import { colors, spacing, fontSize, fontWeight } from '../../../constants';
 import { useSettingsStore } from '../../../store';
 import { createCashier } from '../../../services/firebase';
 
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
+
 export const AddCashierScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { store } = useSettingsStore();
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showCredentials, setShowCredentials] = useState(false);
-  const [createdCashier, setCreatedCashier] = useState<{ email: string; password: string } | null>(null);
+  const [createdCashier, setCreatedCashier] = useState<{ username: string; password: string } | null>(null);
 
   const validateForm = (): boolean => {
     if (!name.trim()) {
       Alert.alert(t('common.error'), t('team.nameRequired'));
       return false;
     }
-    if (!email.trim()) {
-      Alert.alert(t('common.error'), t('team.emailRequired'));
+    if (!username.trim()) {
+      Alert.alert(t('common.error'), t('team.usernameRequired'));
       return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      Alert.alert(t('common.error'), t('team.invalidEmail'));
+    if (!USERNAME_REGEX.test(username.trim())) {
+      Alert.alert(t('common.error'), t('team.usernameInvalid'));
       return false;
     }
     if (!password || password.length < 6) {
@@ -59,20 +61,19 @@ export const AddCashierScreen: React.FC = () => {
     setIsLoading(true);
     try {
       const result = await createCashier({
-        email: email.trim().toLowerCase(),
+        username: username.trim().toLowerCase(),
         password,
         name: name.trim(),
         storeId: store.id,
       });
 
       if (result.success) {
-        setCreatedCashier({ email: email.trim().toLowerCase(), password });
+        setCreatedCashier({ username: username.trim().toLowerCase(), password });
         setShowCredentials(true);
       } else {
         let errorMessage = result.error || t('team.createFailed');
-        // Translate common Firebase errors
-        if (result.error?.includes('EMAIL_EXISTS')) {
-          errorMessage = t('team.emailExists');
+        if (result.error === 'USERNAME_TAKEN') {
+          errorMessage = t('team.usernameTaken');
         } else if (result.error?.includes('WEAK_PASSWORD')) {
           errorMessage = t('team.weakPassword');
         }
@@ -102,9 +103,9 @@ export const AddCashierScreen: React.FC = () => {
           </Text>
 
           <Card style={styles.credentialsCard}>
-            <Text style={styles.credentialsLabel}>{t('auth.email')}</Text>
+            <Text style={styles.credentialsLabel}>{t('auth.username')}</Text>
             <Text style={styles.credentialsValue} selectable>
-              {createdCashier.email}
+              {createdCashier.username}
             </Text>
 
             <View style={styles.divider} />
@@ -150,12 +151,12 @@ export const AddCashierScreen: React.FC = () => {
           />
 
           <Input
-            label={t('auth.email')}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t('auth.emailPlaceholder')}
-            keyboardType="email-address"
+            label={t('auth.username')}
+            value={username}
+            onChangeText={setUsername}
+            placeholder={t('team.usernamePlaceholder')}
             autoCapitalize="none"
+            autoCorrect={false}
           />
 
           <Input
