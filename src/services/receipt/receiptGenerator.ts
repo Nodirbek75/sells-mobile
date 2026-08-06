@@ -46,7 +46,8 @@ export const generateReceiptText = (data: ReceiptData): string => {
   // Items
   sale.items.forEach((item) => {
     receipt += `${item.productName}\n`;
-    const itemLine = `  ${item.quantity} x ${formatCurrency(item.unitPrice, currency)}`;
+    const qtyLabel = item.unitType === 'kg' ? `${item.quantity} kg` : `${item.quantity}`;
+    const itemLine = `  ${qtyLabel} x ${formatCurrency(item.unitPrice, currency)}`;
     const itemTotal = formatCurrency(item.total, currency);
     receipt += formatLine(itemLine, itemTotal) + '\n';
     if (item.discount > 0) {
@@ -85,7 +86,7 @@ export const generateReceiptHtml = (data: ReceiptData): string => {
       (item) => `
       <tr>
         <td>${item.productName}</td>
-        <td style="text-align: center;">${item.quantity}</td>
+        <td style="text-align: center;">${item.unitType === 'kg' ? `${item.quantity} kg` : item.quantity}</td>
         <td style="text-align: right;">${formatCurrency(item.unitPrice, currency)}</td>
         <td style="text-align: right;">${formatCurrency(item.total, currency)}</td>
       </tr>

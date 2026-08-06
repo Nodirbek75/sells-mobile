@@ -1,6 +1,13 @@
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import Config from 'react-native-config';
 import { db } from './config';
 import { User, DEFAULT_OWNER_PERMISSIONS, DEFAULT_CASHIER_PERMISSIONS } from '../../types';
+
+const FIREBASE_API_KEY = Config.FIREBASE_API_KEY;
+
+// Helper to construct cashier fake email from username
+const getCashierEmail = (username: string): string =>
+  `${username}@cashier.sells.internal`;
 
 export interface AuthResult {
   success: boolean;
@@ -8,7 +15,7 @@ export interface AuthResult {
   error?: string;
 }
 
-// Sign up with email and password
+// Sign up with email and password (owner only)
 export const signUp = async (
   email: string,
   password: string,
@@ -29,6 +36,7 @@ export const signUp = async (
       storeId: '', // Will be set after store setup
       permissions: DEFAULT_OWNER_PERMISSIONS,
       createdAt: new Date(),
+      approved: false,
     };
 
     return { success: true, user };
@@ -41,7 +49,7 @@ export const signUp = async (
   }
 };
 
-// Sign in with email and password
+// Sign in with email and password (owner login)
 export const signIn = async (
   email: string,
   password: string
@@ -58,6 +66,15 @@ export const signIn = async (
 
     const userData = userDoc.data();
     if (userData) {
+      // Check approval status for owners
+      if (userData.role === 'owner' && userData.approved !== true) {
+        await auth().signOut();
+        return {
+          success: false,
+          error: 'ACCOUNT_NOT_APPROVED',
+        };
+      }
+
       const user: User = {
         id: firebaseUser.uid,
         email: firebaseUser.email || email,
@@ -66,24 +83,70 @@ export const signIn = async (
         storeId: userData?.storeId || '',
         permissions: userData?.permissions || DEFAULT_OWNER_PERMISSIONS,
         createdAt: userData?.createdAt?.toDate() || new Date(),
+        approved: userData?.approved,
+        username: userData?.username,
       };
       return { success: true, user };
     }
 
-    // If no user doc, create basic user object
+    // If no user doc found, sign out (shouldn't happen for valid users)
+    await auth().signOut();
+    return {
+      success: false,
+      error: 'User account not found',
+    };
+  } catch (error: any) {
+    console.error('Sign in error:', error);
+    return {
+      success: false,
+      error: error.message || 'Failed to sign in',
+    };
+  }
+};
+
+// Sign in cashier with username and password
+export const signInCashier = async (
+  username: string,
+  password: string
+): Promise<AuthResult> => {
+  try {
+    // Look up cashier by username in Firestore
+    const snapshot = await db()
+      .collection('users')
+      .where('username', '==', username.toLowerCase())
+      .where('role', '==', 'cashier')
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return {
+        success: false,
+        error: 'USERNAME_NOT_FOUND',
+      };
+    }
+
+    const cashierDoc = snapshot.docs[0];
+    const cashierData = cashierDoc.data();
+
+    // Construct the fake email and sign in via Firebase Auth
+    const fakeEmail = getCashierEmail(username.toLowerCase());
+    const userCredential = await auth().signInWithEmailAndPassword(fakeEmail, password);
+    const firebaseUser = userCredential.user;
+
     const user: User = {
       id: firebaseUser.uid,
-      email: firebaseUser.email || email,
-      name: firebaseUser.displayName || '',
-      role: 'owner',
-      storeId: '',
-      permissions: DEFAULT_OWNER_PERMISSIONS,
-      createdAt: new Date(),
+      email: fakeEmail,
+      name: cashierData.name || '',
+      role: 'cashier',
+      storeId: cashierData.storeId || '',
+      permissions: cashierData.permissions || DEFAULT_CASHIER_PERMISSIONS,
+      createdAt: cashierData.createdAt?.toDate() || new Date(),
+      username: cashierData.username,
     };
 
     return { success: true, user };
   } catch (error: any) {
-    console.error('Sign in error:', error);
+    console.error('Cashier sign in error:', error);
     return {
       success: false,
       error: error.message || 'Failed to sign in',
@@ -107,7 +170,7 @@ export const signOut = async (): Promise<{ success: boolean; error?: string }> =
 
 // Save user to Firestore
 export const saveUserToFirestore = async (user: User): Promise<void> => {
-  await db().collection('users').doc(user.id).set({
+  const data: Record<string, any> = {
     email: user.email,
     name: user.name,
     role: user.role,
@@ -115,7 +178,43 @@ export const saveUserToFirestore = async (user: User): Promise<void> => {
     permissions: user.permissions,
     createdAt: user.createdAt,
     updatedAt: new Date(),
-  });
+  };
+
+  if (user.username) {
+    data.username = user.username;
+  }
+  if (user.approved !== undefined) {
+    data.approved = user.approved;
+  }
+
+  await db().collection('users').doc(user.id).set(data);
+};
+
+// Check if owner is approved
+export const checkOwnerApproval = async (userId: string): Promise<boolean> => {
+  try {
+    const userDoc = await db().collection('users').doc(userId).get();
+    const userData = userDoc.data();
+    return userData?.approved === true;
+  } catch (error) {
+    console.error('Check approval error:', error);
+    return false;
+  }
+};
+
+// Check if username is available
+export const checkUsernameAvailable = async (username: string): Promise<boolean> => {
+  try {
+    const snapshot = await db()
+      .collection('users')
+      .where('username', '==', username.toLowerCase())
+      .limit(1)
+      .get();
+    return snapshot.empty;
+  } catch (error) {
+    console.error('Check username error:', error);
+    return false;
+  }
 };
 
 // Listen to auth state changes
@@ -132,12 +231,8 @@ export const getCurrentFirebaseUser = (): FirebaseAuthTypes.User | null => {
 
 // ==================== CASHIER MANAGEMENT ====================
 
-import Config from 'react-native-config';
-
-const FIREBASE_API_KEY = Config.FIREBASE_API_KEY;
-
 export interface CashierData {
-  email: string;
+  username: string;
   password: string;
   name: string;
   storeId: string;
@@ -152,6 +247,17 @@ export interface CashierResult {
 // Create cashier using Firebase REST API (doesn't sign out current user)
 export const createCashier = async (data: CashierData): Promise<CashierResult> => {
   try {
+    // Check username availability
+    const isAvailable = await checkUsernameAvailable(data.username);
+    if (!isAvailable) {
+      return {
+        success: false,
+        error: 'USERNAME_TAKEN',
+      };
+    }
+
+    const fakeEmail = getCashierEmail(data.username.toLowerCase());
+
     // Create user via Firebase REST API
     const response = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
@@ -161,7 +267,7 @@ export const createCashier = async (data: CashierData): Promise<CashierResult> =
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: data.email,
+          email: fakeEmail,
           password: data.password,
           returnSecureToken: false,
         }),
@@ -179,12 +285,13 @@ export const createCashier = async (data: CashierData): Promise<CashierResult> =
 
     const cashierUser: User = {
       id: result.localId,
-      email: data.email,
+      email: fakeEmail,
       name: data.name,
       role: 'cashier',
       storeId: data.storeId,
       permissions: DEFAULT_CASHIER_PERMISSIONS,
       createdAt: new Date(),
+      username: data.username.toLowerCase(),
     };
 
     // Save cashier to Firestore
@@ -196,6 +303,7 @@ export const createCashier = async (data: CashierData): Promise<CashierResult> =
       permissions: cashierUser.permissions,
       createdAt: cashierUser.createdAt,
       updatedAt: new Date(),
+      username: cashierUser.username,
     });
 
     return { success: true, cashier: cashierUser };
@@ -227,6 +335,7 @@ export const getStoreCashiers = async (storeId: string): Promise<User[]> => {
         storeId: data.storeId || '',
         permissions: data.permissions || DEFAULT_CASHIER_PERMISSIONS,
         createdAt: data.createdAt?.toDate() || new Date(),
+        username: data.username,
       } as User;
     });
   } catch (error) {
