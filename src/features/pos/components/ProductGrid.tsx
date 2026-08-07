@@ -22,7 +22,8 @@ import { formatCurrency } from '../../../shared/utils';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const NUM_COLUMNS = 3;
 const GRID_GAP = spacing.sm;
-const CARD_WIDTH = (SCREEN_WIDTH - spacing.md * 2 - GRID_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
+const CARD_WIDTH =
+  (SCREEN_WIDTH - spacing.md * 2 - GRID_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 interface ProductCardProps {
   item: Product;
@@ -60,7 +61,10 @@ const ProductCard = memo<ProductCardProps>(
             <Text style={styles.stockOutText}>{t('inventory.outOfStock')}</Text>
           ) : (
             <Text style={[styles.stockText, isLowStock && styles.stockLowText]}>
-              {item.stockQuantity} {t('inventory.stock').toLowerCase()}
+              {item.stockQuantity}{' '}
+              {item.unitType === 'kg'
+                ? 'kg'
+                : t('inventory.stock').toLowerCase()}
             </Text>
           )}
         </View>

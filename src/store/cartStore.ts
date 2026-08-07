@@ -27,20 +27,25 @@ const initialState: CartState = {
 export const useCartStore = create<CartState & CartActions>()((set, get) => ({
   ...initialState,
 
-  addItem: (item) =>
-    set((state) => {
+  addItem: item =>
+    set(state => {
       const product = useProductStore.getState().getProductById(item.productId);
       const stockQuantity = product?.stockQuantity ?? 0;
-      const existingItem = state.items.find((i) => i.productId === item.productId);
+      const existingItem = state.items.find(
+        i => i.productId === item.productId,
+      );
 
       if (existingItem) {
-        const newQuantity = Math.min(existingItem.quantity + item.quantity, stockQuantity);
+        const newQuantity = Math.min(
+          existingItem.quantity + item.quantity,
+          stockQuantity,
+        );
         if (newQuantity <= existingItem.quantity) return state;
         return {
-          items: state.items.map((i) =>
+          items: state.items.map(i =>
             i.productId === item.productId
               ? { ...i, quantity: newQuantity }
-              : i
+              : i,
           ),
         };
       }
@@ -48,20 +53,27 @@ export const useCartStore = create<CartState & CartActions>()((set, get) => ({
       if (stockQuantity <= 0) return state;
 
       return {
-        items: [...state.items, { ...item, quantity: Math.min(item.quantity, stockQuantity), discount: 0 }],
+        items: [
+          ...state.items,
+          {
+            ...item,
+            quantity: Math.min(item.quantity, stockQuantity),
+            discount: 0,
+          },
+        ],
       };
     }),
 
-  removeItem: (productId) =>
-    set((state) => ({
-      items: state.items.filter((i) => i.productId !== productId),
+  removeItem: productId =>
+    set(state => ({
+      items: state.items.filter(i => i.productId !== productId),
     })),
 
   updateQuantity: (productId, quantity) =>
-    set((state) => {
+    set(state => {
       if (quantity <= 0) {
         return {
-          items: state.items.filter((i) => i.productId !== productId),
+          items: state.items.filter(i => i.productId !== productId),
         };
       }
 
@@ -70,20 +82,22 @@ export const useCartStore = create<CartState & CartActions>()((set, get) => ({
       const clampedQuantity = Math.min(quantity, stockQuantity);
 
       return {
-        items: state.items.map((i) =>
-          i.productId === productId ? { ...i, quantity: clampedQuantity } : i
+        items: state.items.map(i =>
+          i.productId === productId ? { ...i, quantity: clampedQuantity } : i,
         ),
       };
     }),
 
   updateItemDiscount: (productId, discount) =>
-    set((state) => ({
-      items: state.items.map((i) =>
-        i.productId === productId ? { ...i, discount: Math.max(0, discount) } : i
+    set(state => ({
+      items: state.items.map(i =>
+        i.productId === productId
+          ? { ...i, discount: Math.max(0, discount) }
+          : i,
       ),
     })),
 
-  setCartDiscount: (discount) => set({ discount: Math.max(0, discount) }),
+  setCartDiscount: discount => set({ discount: Math.max(0, discount) }),
 
   clearCart: () => set(initialState),
 
@@ -109,11 +123,12 @@ export const useCartStore = create<CartState & CartActions>()((set, get) => ({
 
 // Helper to convert cart to sale items
 export const cartToSaleItems = (items: CartItem[]) =>
-  items.map((item) => ({
+  items.map(item => ({
     productId: item.productId,
     productName: item.productName,
     quantity: item.quantity,
     unitPrice: item.unitPrice,
+    unitType: item.unitType,
     discount: item.discount,
     total: Math.max(0, item.unitPrice * item.quantity - item.discount),
   }));

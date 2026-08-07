@@ -11,6 +11,9 @@ export type AuthStackParamList = {
     userEmail: string;
     userName: string;
   };
+  PendingApproval: {
+    userId: string;
+  };
 };
 
 // Settings Stack (nested in Owner tabs)

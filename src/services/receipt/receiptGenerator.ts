@@ -44,23 +44,34 @@ export const generateReceiptText = (data: ReceiptData): string => {
   receipt += thinDivider + '\n';
 
   // Items
-  sale.items.forEach((item) => {
+  sale.items.forEach(item => {
     receipt += `${item.productName}\n`;
-    const qtyLabel = item.unitType === 'kg' ? `${item.quantity} kg` : `${item.quantity}`;
-    const itemLine = `  ${qtyLabel} x ${formatCurrency(item.unitPrice, currency)}`;
+    const qtyLabel =
+      item.unitType === 'kg' ? `${item.quantity} kg` : `${item.quantity}`;
+    const itemLine = `  ${qtyLabel} x ${formatCurrency(
+      item.unitPrice,
+      currency,
+    )}`;
     const itemTotal = formatCurrency(item.total, currency);
     receipt += formatLine(itemLine, itemTotal) + '\n';
     if (item.discount > 0) {
-      receipt += formatLine('  Discount', `-${formatCurrency(item.discount, currency)}`) + '\n';
+      receipt +=
+        formatLine(
+          '  Discount',
+          `-${formatCurrency(item.discount, currency)}`,
+        ) + '\n';
     }
   });
 
   receipt += thinDivider + '\n';
 
   // Totals
-  receipt += formatLine('Subtotal:', formatCurrency(sale.subtotal, currency)) + '\n';
+  receipt +=
+    formatLine('Subtotal:', formatCurrency(sale.subtotal, currency)) + '\n';
   if (sale.discount > 0) {
-    receipt += formatLine('Discount:', `-${formatCurrency(sale.discount, currency)}`) + '\n';
+    receipt +=
+      formatLine('Discount:', `-${formatCurrency(sale.discount, currency)}`) +
+      '\n';
   }
   receipt += divider + '\n';
   receipt += formatLine('TOTAL:', formatCurrency(sale.total, currency)) + '\n';
@@ -83,19 +94,30 @@ export const generateReceiptHtml = (data: ReceiptData): string => {
 
   const itemsHtml = sale.items
     .map(
-      (item) => `
+      item => `
       <tr>
         <td>${item.productName}</td>
-        <td style="text-align: center;">${item.unitType === 'kg' ? `${item.quantity} kg` : item.quantity}</td>
-        <td style="text-align: right;">${formatCurrency(item.unitPrice, currency)}</td>
-        <td style="text-align: right;">${formatCurrency(item.total, currency)}</td>
+        <td style="text-align: center;">${
+          item.unitType === 'kg' ? `${item.quantity} kg` : item.quantity
+        }</td>
+        <td style="text-align: right;">${formatCurrency(
+          item.unitPrice,
+          currency,
+        )}</td>
+        <td style="text-align: right;">${formatCurrency(
+          item.total,
+          currency,
+        )}</td>
       </tr>
       ${
         item.discount > 0
-          ? `<tr><td colspan="3" style="font-size: 12px; color: #666;">Discount</td><td style="text-align: right; color: #22C55E;">-${formatCurrency(item.discount, currency)}</td></tr>`
+          ? `<tr><td colspan="3" style="font-size: 12px; color: #666;">Discount</td><td style="text-align: right; color: #22C55E;">-${formatCurrency(
+              item.discount,
+              currency,
+            )}</td></tr>`
           : ''
       }
-    `
+    `,
     )
     .join('');
 
@@ -231,7 +253,9 @@ export const generateReceiptHtml = (data: ReceiptData): string => {
       </div>
 
       <div class="payment">
-        <strong>Payment Method:</strong> ${sale.paymentMethod === 'cash' ? 'Cash' : 'Card'}
+        <strong>Payment Method:</strong> ${
+          sale.paymentMethod === 'cash' ? 'Cash' : 'Card'
+        }
       </div>
 
       <div class="footer">
