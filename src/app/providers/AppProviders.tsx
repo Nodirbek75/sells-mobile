@@ -17,22 +17,26 @@ const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) =
   // Initialize network status listener
   useNetworkStatus();
 
+  // Initialize device ID once on mount
   useEffect(() => {
-    // Initialize device ID for offline sync
     initializeDeviceId();
+  }, [initializeDeviceId]);
 
-    // Set language from persisted settings
+  // Sync i18n language whenever the persisted language changes (on rehydration)
+  useEffect(() => {
     if (language) {
       i18n.changeLanguage(language);
     }
+  }, [language]);
 
-    // Mark loading as complete after hydration
+  // Mark loading as complete after initial mount
+  useEffect(() => {
     const timeout = setTimeout(() => {
       setLoading(false);
     }, 100);
 
     return () => clearTimeout(timeout);
-  }, []);
+  }, [setLoading]);
 
   return <>{children}</>;
 };
