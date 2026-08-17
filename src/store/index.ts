@@ -11,3 +11,4 @@ export {
   calculateTotalDiscount,
 } from './salesStore';
 export { useStockMovementStore, createStockMovement } from './stockMovementStore';
+export { useNotificationStore } from './notificationStore';
